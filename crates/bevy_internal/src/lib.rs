@@ -66,6 +66,7 @@ pub use bevy_input as input;
 pub use bevy_input_focus as input_focus;
 #[cfg(feature = "bevy_inspector")]
 pub use bevy_inspector as inspector;
+pub use bevy_leaderboard as leaderboard;
 #[cfg(feature = "bevy_light")]
 pub use bevy_light as light;
 #[cfg(feature = "bevy_log")]
