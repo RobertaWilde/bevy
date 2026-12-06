@@ -1,0 +1,17 @@
+[package]
+name = "bevy_particle"
+version = "0.20.0-dev"
+edition = "2024"
+description = "Deterministic seeded particle simulation and per-particle replay verification for Bevy"
+homepage = "https://bevy.org"
+repository = "https://github.com/bevyengine/bevy"
+license = "MIT OR Apache-2.0"
+keywords = ["bevy", "particle", "determinism", "replay", "rng"]
+categories = ["game-development", "simulation"]
+
+[dependencies]
+bevy_app = { path = "../bevy_app", version = "0.20.0-dev", default-features = false }
+bevy_ecs = { path = "../bevy_ecs", version = "0.20.0-dev", default-features = false }
+
+[lints]
+workspace = true

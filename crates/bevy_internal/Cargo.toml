@@ -542,6 +542,7 @@ bevy_math = { path = "../bevy_math", version = "0.20.0-dev", default-features = 
   "bevy_reflect",
   "nostd-libm",
 ] }
+bevy_particle = { path = "../bevy_particle", version = "0.20.0-dev", default-features = false }
 bevy_shape = { path = "../bevy_shape", version = "0.20.0-dev", default-features = false, features = [
   "bevy_reflect",
 ] }
