@@ -1,0 +1,12 @@
+   Compiling bevy_ecs v0.20.0-dev (/home/dev/feedback/uid76661/crates/bevy_ecs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.59s
+     Running tests/trigger_dispatch.rs (target/debug/build/bevy_ecs/132ddefbd47425ae/out/trigger_dispatch-132ddefbd47425ae)
+
+running 4 tests
+test registration_lifecycle_cap_and_forged_sources_are_safe_and_observable ... ok
+test bevy_resource_wrapper_uses_entity_sources ... ok
+test required_trigger_scenarios_keep_counts_consistent ... ok
+test concurrent_bursts_deliver_each_edge_once ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+

@@ -1,0 +1,1052 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (target/debug/build/bevy_ecs/9c3af5921f38d4c3/out/bevy_ecs-9c3af5921f38d4c3)
+
+running 1045 tests
+test bundle::remove::tests::sorted_remove ... ok
+test bundle::tests::component_hook_order_replace ... ok
+test bundle::tests::component_hook_order_spawn_despawn ... ok
+test bundle::tests::can_spawn_bundle_without_extract ... ok
+test bundle::tests::can_spawn_bundle_with_children ... ok
+test bundle::tests::component_hook_order_recursive_multiple ... ok
+test bundle::tests::component_hook_order_insert_remove ... ok
+test bundle::tests::component_hook_order_recursive ... ok
+test bundle::tests::component_hook_order_spawn_despawn_with_macro_hooks ... ok
+test bundle::tests::insert_if_new ... ok
+test bundle::tests::new_archetype_created_triggered_first ... ok
+test bundle::tests::new_archetype_created ... ok
+test bundle::tests::sparse_set_insert_if_new ... ok
+test change_detection::params::tests::contiguous_mut_deref_marks_every_row ... ok
+test bundle::writer::tests::write_component ... ok
+test change_detection::params::tests::contiguous_mut_element_methods_mark_only_the_accessed_rows ... ok
+test change_detection::params::tests::contiguous_mut_index_marks_only_the_accessed_row ... ok
+test change_detection::params::tests::contiguous_mut_range_index_marks_only_the_accessed_range ... ok
+test change_detection::tests::as_deref_mut ... ok
+test change_detection::tests::map_mut ... ok
+test change_detection::tests::change_expiration ... ok
+test change_detection::tests::change_tick_scan ... ok
+test change_detection::tests::change_tick_wraparound ... ok
+test change_detection::tests::mut_from_non_send_mut ... ok
+test change_detection::tests::mut_from_res_mut ... ok
+test change_detection::tests::mut_new ... ok
+test change_detection::tests::mut_untyped_from_mut ... ok
+test change_detection::tests::mut_untyped_to_reflect ... ok
+test change_detection::tick::tests::summary_tick::at_max_age ... ok
+test change_detection::tests::set_if_neq ... ok
+test change_detection::tick::tests::summary_tick::at_window_end ... ok
+test change_detection::tick::tests::summary_tick::at_window_start ... ok
+test change_detection::tick::tests::summary_tick::before_window ... ok
+test change_detection::tick::tests::summary_tick::beyond_max_age_between_checks ... ok
+test change_detection::tick::tests::summary_tick::beyond_max_change_age ... ok
+test change_detection::tick::tests::summary_tick::check_tick_at_max_age ... ok
+test change_detection::tick::tests::summary_tick::check_tick_beyond_max_age ... ok
+test change_detection::tick::tests::summary_tick::check_tick_recent ... ok
+test change_detection::tick::tests::summary_tick::check_tick_with_wraparound ... ok
+test change_detection::tick::tests::summary_tick::conservative ... ok
+test change_detection::tick::tests::summary_tick::conservative_with_empty_window ... ok
+test change_detection::tick::tests::summary_tick::conservative_with_wraparound ... ok
+test change_detection::tick::tests::summary_tick::future_with_max_change_age ... ok
+test change_detection::tick::tests::summary_tick::in_future ... ok
+test change_detection::tick::tests::summary_tick::in_future_with_wraparound ... ok
+test change_detection::tick::tests::summary_tick::new_at_max_age ... ok
+test change_detection::tick::tests::summary_tick::new_with_wraparound ... ok
+test change_detection::tick::tests::summary_tick::update_after_check_tick ... ok
+test change_detection::tick::tests::summary_tick::update_clamped_with_old_tick ... ok
+test change_detection::tick::tests::summary_tick::update_clamped_with_older_tick ... ok
+test change_detection::tick::tests::summary_tick::update_max_with_older_tick ... ok
+test change_detection::tick::tests::summary_tick::update_max_with_wraparound ... ok
+test change_detection::tick::tests::summary_tick::update_with_newer_tick ... ok
+test change_detection::tick::tests::summary_tick::update_with_older_tick ... ok
+test change_detection::tick::tests::summary_tick::update_with_wraparound ... ok
+test change_detection::tick::tests::summary_tick::with_empty_window ... ok
+test change_detection::tick::tests::summary_tick::with_large_change_window ... ok
+test change_detection::tick::tests::summary_tick::with_wraparound ... ok
+test component::required::tests::dynamic_required_components ... ok
+test component::required::tests::generic_required_components ... ok
+test component::required::tests::regression_19333 ... ok
+test component::required::tests::remove_component_and_its_required_components ... ok
+test component::required::tests::remove_bundle_and_his_required_components ... ok
+test component::required::tests::required_components ... ok
+test component::required::tests::required_components_bundle_priority ... ok
+test component::required::tests::required_components_depth_first_2v1 ... ok
+test component::required::tests::remove_component_and_its_runtime_required_components ... ok
+test component::required::tests::required_components_depth_first_3v1 ... ok
+test component::required::tests::required_components_insert_existing_hooks ... ok
+test component::required::tests::required_components_recursion_errors - should panic ... ok
+test component::required::tests::required_components_spawn_then_insert_no_overwrite ... ok
+test component::required::tests::required_components_retain_keeps_required ... ok
+test component::required::tests::runtime_required_components_cyclic ... ok
+test component::required::tests::required_components_take_leaves_required ... ok
+test component::required::tests::required_components_self_errors - should panic ... ok
+test component::required::tests::runtime_required_components ... ok
+test component::required::tests::runtime_required_components_deep_require_does_not_override_shallow_require ... ok
+test component::required::tests::required_components_spawn_nonexistent_hooks ... ok
+test component::required::tests::runtime_required_components_deep_require_does_not_override_shallow_require_deep_subtree_after_shallow ... ok
+test component::required::tests::runtime_required_components_fail_with_duplicate ... ok
+test component::required::tests::runtime_required_components_existing_archetype ... ok
+test component::required::tests::runtime_required_components_override_1 ... ok
+test component::required::tests::runtime_required_components_override_2 ... ok
+test component::required::tests::runtime_required_components_depth_first_2v1 ... ok
+test component::required::tests::runtime_required_components_propagate_up ... ok
+test component::required::tests::runtime_required_components_propagate_metadata_alternate ... ok
+test component::required::tests::runtime_required_components_propagate_metadata_chain ... ok
+test component::required::tests::runtime_required_components_propagate_up_even_more ... ok
+test entity::clone_entities::tests::allow_and_allow_if_new_always_allows ... ok
+test entity::clone_entities::tests::clone_entity_using_clone ... ok
+test entity::clone_entities::tests::clone_entity_with_allow_filter ... ok
+test entity::clone_entities::tests::clone_entity_with_default_required_components ... ok
+test entity::clone_entities::tests::clone_entity_with_deny_filter ... ok
+test entity::clone_entities::tests::clone_entity_with_deny_filter_if_new ... ok
+test entity::clone_entities::tests::clone_entity_with_deny_filter_without_required_by ... ok
+test entity::clone_entities::tests::clone_entity_with_dynamic_components ... ok
+test entity::clone_entities::tests::clone_entity_with_missing_required_components ... ok
+test entity::clone_entities::tests::clone_entity_with_required_components ... ok
+test entity::clone_entities::tests::clone_linked_relationship_with_data ... ok
+test entity::clone_entities::tests::clone_relationship_with_data ... ok
+test entity::clone_entities::tests::clone_required_becoming_explicit ... ok
+test entity::clone_entities::tests::cloning_with_required_components_preserves_existing ... ok
+test entity::clone_entities::tests::move_linked_relationship_with_data ... ok
+test entity::clone_entities::tests::move_hierarchy ... ok
+test entity::clone_entities::tests::move_relationship ... ok
+test entity::clone_entities::tests::move_relationship_with_data ... ok
+test entity::clone_entities::tests::move_with_deferred ... ok
+test entity::clone_entities::tests::move_with_remove_hook ... ok
+test entity::clone_entities::tests::move_without_clone ... ok
+test entity::clone_entities::tests::recursive_clone ... ok
+test entity::clone_entities::tests::reflect::clone_entity_specialization ... ok
+test entity::clone_entities::tests::reflect::clone_entity_using_reflect ... ok
+test entity::clone_entities::tests::required_not_cloned_because_requiring_missing ... ok
+test entity::clone_entities::tests::reflect::clone_entity_using_reflect_should_skip_without_panic ... ok
+test entity::entity_set::tests::entity_equivalent_map_test ... ok
+test entity::clone_entities::tests::reflect::clone_entity_using_reflect_all_paths ... ok
+test entity::clone_entities::tests::reflect::clone_with_reflect_from_world ... ok
+test entity::clone_entities::tests::skipped_required_components_counter_is_reset_on_early_return ... ok
+test entity::entity_set::tests::entity_equivalent_set_test ... ok
+test entity::clone_entities::tests::reflect::read_source_component_reflect_should_return_none_on_invalid_reflect_from_ptr ... ok
+test entity::clone_entities::tests::with_and_without_required_components_include_required ... ok
+test entity::map_entities::tests::entity_mapper ... ok
+test entity::map_entities::tests::world_scope_reserves_generations ... ok
+test entity::remote_allocator::tests::allocation_order_correctness ... ok
+test entity::entity_set::tests::nesting_queries ... ok
+test entity::entity_set::tests::preserving_uniqueness ... ok
+test entity::remote_allocator::tests::buffer_len_encoding ... ok
+test entity::remote_allocator::tests::chunk_capacity_sums ... ok
+test entity::remote_allocator::tests::chunk_indexing ... ok
+test entity::remote_allocator::tests::uniqueness ... ok
+test entity::tests::entity_bits_roundtrip ... ok
+test entity::tests::entity_comparison ... ok
+test entity::tests::entity_const ... ok
+test entity::tests::entity_debug ... ok
+test entity::tests::entity_display ... ok
+test entity::tests::entity_from_str ... ok
+test entity::tests::entity_generation_from_str ... ok
+test entity::tests::entity_generation_is_approximately_ordered ... ok
+test entity::tests::entity_hash_id_bitflip_affects_high_7_bits ... ok
+test entity::tests::entity_hash_keeps_similar_ids_together ... ok
+test entity::tests::entity_hash_spreads_high_7_bits_of_similar_ids ... ok
+test entity::tests::entity_index_from_str ... ok
+test entity::tests::entity_niche_optimization ... ok
+test entity_disabling::tests::filters_modify_access ... ok
+test error::bevy_error::tests::bevy_bail_macro ... ok
+test error::bevy_error::tests::bevy_ensure_macro ... ok
+test error::bevy_error::tests::bevy_error_macro ... ok
+test error::bevy_error::tests::chain ... ok
+test error::bevy_error::tests::context ... ok
+test error::bevy_error::tests::context_downcasting ... ok
+test error::bevy_error::tests::filtered_backtrace_test ... ignored, test only works with the `debug` feature enabled
+test entity_disabling::tests::multiple_disabling_components ... ok
+test error::bevy_error::tests::downcasting ... ok
+test entity::tests::allocator ... ok
+test error::bevy_error::tests::inner ... ok
+test event::tests::test_event_cursor_clear ... ok
+test event::tests::ensure_reader_readonly ... ok
+test event::tests::test_event_cursor_iter_len_updated ... ok
+test event::tests::test_derive_entity_event ... ok
+test event::tests::test_event_cursor_len_current ... ok
+test event::tests::test_event_cursor_len_empty ... ok
+test event::tests::test_event_cursor_len_filled ... ok
+test event::tests::test_event_cursor_len_update ... ok
+test event::tests::test_event_cursor_read ... ok
+test event::tests::test_event_cursor_read_mut ... ok
+test event::tests::test_event_mutator_iter_last ... ok
+test event::tests::test_event_reader_iter_last ... ok
+test event::tests::test_events ... ok
+test event::tests::test_events_clear_and_read ... ok
+test event::tests::test_events_drain_and_read ... ok
+test event::tests::test_event_registry_can_add_and_remove_events_to_world ... ok
+test event::tests::test_event_mutator_iter_nth ... ok
+test event::tests::test_events_empty ... ok
+test event::tests::test_event_reader_iter_nth ... ok
+test event::tests::test_events_extend_impl ... ok
+test event::tests::test_events_update_drain ... ok
+test event::tests::test_events_write_default ... ok
+test event::tests::test_write_events_ids ... ok
+test event::trigger_dispatch::tests::disabled_zone_rejects_signals_and_rearms_after_enable ... ok
+test event::trigger_dispatch::tests::disabling_inside_resets_edge_guard_without_synthetic_leave ... ok
+test event::trigger_dispatch::tests::same_frame_and_while_inside_repeated_enters_are_coalesced ... ok
+test event::trigger_dispatch::tests::subscription_guard_unregisters_immediately_and_forged_ids_are_rejected ... ok
+test hierarchy::tests::add_children ... ok
+test hierarchy::tests::child_replace_hook_skip ... ok
+test event::trigger_dispatch::tests::duplicate_registration_is_keyed_and_table_has_hard_cap ... ok
+test event::trigger_dispatch::tests::forged_source_values_never_create_state_or_crash ... ok
+test event::trigger_dispatch::tests::kill_quest_progress_counts_five_real_entries_not_duplicates ... ok
+test hierarchy::tests::insert_child ... ok
+test hierarchy::tests::detach_child ... ok
+test event::trigger_dispatch::tests::single_enter_dispatches_exactly_once ... ok
+test hierarchy::tests::detach_children ... ok
+test hierarchy::tests::insert_children_index_bound ... ok
+test hierarchy::tests::insert_children ... ok
+test hierarchy::tests::missing_parent_invalid ... ok
+test hierarchy::tests::reinsert_same_parent ... ok
+test hierarchy::tests::insert_same_child_twice ... ok
+test event::trigger_dispatch::tests::enter_leave_cycle_preserves_actual_transition_count ... ok
+test hierarchy::tests::hierarchy ... ok
+test hierarchy::tests::replace_children_order ... ok
+test hierarchy::tests::replace_children ... ok
+test hierarchy::tests::replace_children_duplicates ... ok
+test hierarchy::tests::replace_children_with_nothing ... ok
+test hierarchy::tests::replace_diff_invariant_newly_not_subset - should panic ... ok
+test hierarchy::tests::replace_with_difference_on_empty ... ok
+test hierarchy::tests::replace_diff_invariant_overlapping_unrelate_with_newly - should panic ... ok
+test hierarchy::tests::replace_with_difference ... ok
+test hierarchy::tests::replace_diff_invariant_overlapping_unrelate_with_relate - should panic ... ok
+test hierarchy::tests::spawn_children ... ok
+test hierarchy::tests::replace_with_difference_totally_new_children ... ok
+test hierarchy::tests::self_parenting_invalid ... ok
+test intern::tests::different_interned_content ... ok
+test hierarchy::tests::with_children ... ok
+test intern::tests::fieldless_enum ... ok
+test intern::tests::same_interned_content ... ok
+test hierarchy::tests::spawn_many_children ... ok
+test intern::tests::same_interned_instance ... ok
+test intern::tests::static_sub_strings ... ok
+test intern::tests::zero_sized_type ... ok
+test message::messages::tests::iter_current_update_messages_iterates_over_current_messages ... ok
+test message::messages::tests::write_batch_iter_size_hint ... ok
+test name::tests::test_name_hash_is_fixed ... ok
+test name::tests::test_display_of_debug_name ... ok
+test message::message_reader::tests::test_populated_message_reader ... ok
+test observer::entity_cloning::tests::clone_entity_with_observer ... ok
+test observer::runner::tests::test_fallible_observer - should panic ... ok
+test observer::runner::tests::exclusive_system_cannot_be_observer - should panic ... ok
+test observer::tests::despawning_observer_removes_observed_by ... ok
+test observer::tests::despawning_observer_removes_observed_by_repeated ... ok
+test observer::tests::entity_observer_with_run_condition ... ok
+test observer::tests::observer_caller_location_command_archetype_move ... ok
+test observer::tests::observer_builder_run_if ... ok
+test observer::runner::tests::test_fallible_observer_ignored_errors ... ok
+test observer::tests::observer_caller_location_event ... ok
+test observer::tests::observer_apply_deferred_from_param_set ... ok
+test observer::tests::observer_despawn ... ok
+test observer::tests::observer_conditions_and_change_detection ... ok
+test observer::tests::observer_dynamic_trigger ... ok
+test observer::tests::observer_fully_dynamic_trigger ... ok
+test observer::tests::observer_dynamic_component ... ok
+test observer::tests::observer_despawn_archetype_flags ... ok
+test message::parallel_message_writer::tests::writes_are_visible_after_sync_point ... ok
+test observer::tests::observer_entity_routing ... ok
+test observer::tests::observer_fully_dynamic_trigger_targets ... ok
+test observer::tests::observer_fully_dynamic_trigger_targets_components ... ok
+test observer::tests::observer_invalid_params - should panic ... ok
+test observer::tests::observer_modifies_relationship ... ok
+test observer::tests::observer_multiple_components ... ok
+test observer::tests::observer_multiple_events ... ok
+test observer::tests::observer_multiple_matches ... ok
+test observer::tests::observer_on_remove_during_despawn_spawn_empty ... ok
+test observer::tests::observer_multiple_listeners ... ok
+test observer::tests::observer_new_old_archetypes ... ok
+test observer::tests::observer_multiple_targets ... ok
+test observer::tests::observer_order_replace ... ok
+test observer::tests::observer_order_recursive ... ok
+test observer::tests::observer_order_insert_remove_sparse ... ok
+test observer::tests::observer_propagating_halt ... ok
+test observer::tests::observer_propagating ... ok
+test observer::tests::observer_propagating_join ... ok
+test observer::tests::observer_order_spawn_despawn ... ok
+test observer::tests::observer_order_insert_remove ... ok
+test observer::tests::observer_propagating_no_next ... ok
+test observer::tests::observer_propagating_parallel_propagation ... ok
+test observer::tests::observer_propagating_redundant_dispatch_parent_child ... ok
+test observer::tests::observer_propagating_world ... ok
+test observer::tests::observer_run_condition_chained ... ok
+test observer::tests::observer_run_condition_false ... ok
+test observer::tests::observer_propagating_redundant_dispatch_same_entity ... ok
+test observer::tests::observer_propagating_world_skipping ... ok
+test observer::tests::observer_run_condition_result_bool ... ok
+test observer::tests::observer_run_condition_re_evaluated ... ok
+test observer::tests::observer_run_condition_true ... ok
+test observer::tests::observer_system_despawns_observer ... ok
+test observer::tests::observer_trigger_ref ... ok
+test observer::tests::unregister_component_observer ... ok
+test observer::tests::observer_watch_entities ... ok
+test query::access::tests::access_get_conflicts ... ok
+test observer::tests::unregister_entity_observer ... ok
+test query::access::tests::component_id_set_insert_remove_clear ... ok
+test observer::tests::unregister_global_observer ... ok
+test query::access::tests::component_id_set_is_subset_is_disjoint ... ok
+test query::access::tests::component_id_set_remove_out_of_range ... ok
+test query::access::tests::component_id_set_union_intersection_difference ... ok
+test query::access::tests::component_id_set_union_intersection_difference_with ... ok
+test query::access::tests::filtered_access_extend ... ok
+test query::access::tests::filtered_access_extend_or ... ok
+test query::access::tests::filtered_combined_access ... ok
+test query::access::tests::invertible_difference_tests ... ok
+test query::access::tests::invertible_intersection_tests ... ok
+test query::access::tests::invertible_union_tests ... ok
+test query::access::tests::invertible_union_with_different_lengths ... ok
+test query::access::tests::read_all_access_conflicts ... ok
+test query::access::tests::test_access_clone ... ok
+test query::access::tests::test_access_clone_from ... ok
+test query::access::tests::test_access_filters_clone ... ok
+test query::access::tests::test_access_filters_clone_from ... ok
+test query::access::tests::test_filtered_access_clone ... ok
+test query::access::tests::test_filtered_access_clone_from ... ok
+test query::access::tests::test_filtered_access_set_clone ... ok
+test query::access::tests::test_filtered_access_set_from ... ok
+test query::access::tests::try_iter_component_access_simple ... ok
+test query::access::tests::try_iter_component_access_unbounded_read_all ... ok
+test query::access::tests::try_iter_component_access_unbounded_write_all ... ok
+test query::access_iter::tests::component_read_conflicts_entity_mut - should panic ... ok
+test query::access_iter::tests::component_read_conflicts_entity_mut_except - should panic ... ok
+test query::access_iter::tests::component_write_conflicts_entity_mut - should panic ... ok
+test query::access_iter::tests::component_write_conflicts_entity_mut_except - should panic ... ok
+test query::access_iter::tests::component_write_conflicts_entity_ref - should panic ... ok
+test query::access_iter::tests::component_write_conflicts_entity_ref_except - should panic ... ok
+test query::access_iter::tests::conflict_component_read_conflicts_write - should panic ... ok
+test query::access_iter::tests::conflict_component_write_conflicts_read - should panic ... ok
+test query::access_iter::tests::conflict_component_write_conflicts_write - should panic ... ok
+test query::access_iter::tests::entity_mut_conflicts_component_write - should panic ... ok
+test query::access_iter::tests::entity_mut_conflicts_component_read - should panic ... ok
+test query::access_iter::tests::entity_mut_conflicts_entity_ref - should panic ... ok
+test query::access_iter::tests::entity_mut_except_conflicts_component_write - should panic ... ok
+test query::access_iter::tests::entity_mut_except_conflicts_component_read - should panic ... ok
+test query::access_iter::tests::entity_ref_compatible ... ok
+test query::access_iter::tests::entity_ref_conflicts_component_write - should panic ... ok
+test query::access_iter::tests::entity_ref_conflicts_entity_mut - should panic ... ok
+test query::access_iter::tests::entity_ref_except_conflicts_component_write - should panic ... ok
+test query::builder::tests::builder_dynamic_can_be_dense ... ok
+test query::builder::tests::builder_dynamic_components ... ok
+test query::access_iter::tests::simple_compatible ... ok
+test query::access_iter::tests::entity_mut_except_compatible ... ok
+test query::builder::tests::builder_static_components ... ok
+test query::builder::tests::builder_static_dense_dynamic_sparse ... ok
+test query::builder::tests::builder_or ... ok
+test query::access_iter::tests::entity_ref_except_compatible ... ok
+test query::builder::tests::builder_transmute ... ok
+test query::builder::tests::builder_provide_access ... ok
+test query::error::test::query_does_not_match ... ok
+test query::builder::tests::builder_with_without_dynamic ... ok
+test query::builder::tests::builder_with_without_static ... ok
+test query::fetch::tests::derive_release_state ... ok
+test query::fetch::tests::any_of_contiguous_test ... ok
+test query::fetch::tests::option_contiguous_test ... ok
+test query::fetch::tests::sparse_set_contiguous_query ... ok
+test query::fetch::tests::read_only_field_visibility ... ok
+test query::fetch::tests::contiguous_par_iter_basic_test ... ok
+test query::fetch::tests::world_query_metadata_collision ... ok
+test query::fetch::tests::test_contiguous_query_data ... ok
+test query::fetch::tests::world_query_phantom_data ... ok
+test query::fetch::tests::world_query_struct_variants ... ok
+test query::iter::tests::empty_query_iter_sort_after_next_does_not_panic ... ok
+test query::iter::tests::query_iter_cursor_state_non_empty_after_next ... ok
+test query::fetch::tests::test_entity_ref_query_with_ticks ... ok
+test query::iter::tests::query_iter_many_sorts ... ok
+test query::iter::tests::query_iter_many_sort_doesnt_panic_after_next ... ok
+test query::iter::tests::query_iter_sort_after_next_dense - should panic ... ok
+test query::iter::tests::query_iter_many_sorts_duplicate_entities_no_ub ... ok
+test query::iter::tests::query_iter_sort_after_next - should panic ... ok
+test query::state::tests::can_transmute_added ... ok
+test query::state::tests::can_generalize_with_option ... ok
+test query::state::tests::can_transmute_changed ... ok
+test query::state::tests::can_transmute_empty_tuple ... ok
+test query::state::tests::can_transmute_filtered_entity ... ok
+test query::state::tests::can_transmute_entity_mut ... ok
+test query::state::tests::can_transmute_mut_fetch ... ok
+test query::state::tests::can_transmute_immut_fetch ... ok
+test query::state::tests::can_transmute_to_more_general ... ok
+test query::state::tests::cannot_get_data_not_in_original_query ... ok
+test query::state::tests::cannot_join_mutable_after_readonly - should panic ... ok
+test query::state::tests::cannot_join_wrong_filter - should panic ... ok
+test query::state::tests::cannot_join_wrong_fetch - should panic ... ok
+test query::state::tests::cannot_transmute_changed_without_access - should panic ... ok
+test query::state::tests::cannot_transmute_entity_ref - should panic ... ok
+test query::state::tests::cannot_transmute_immut_to_mut - should panic ... ok
+test query::state::tests::cannot_transmute_option_to_immut - should panic ... ok
+test query::state::tests::cannot_transmute_mutable_after_readonly - should panic ... ok
+test query::state::tests::join_to_filtered_entity_mut ... ok
+test query::state::tests::join_with_get ... ok
+test query::state::tests::join ... ok
+test query::iter::tests::query_iter_sorts ... ok
+test query::state::tests::cannot_transmute_to_include_data_not_in_original_query - should panic ... ok
+test query::state::tests::dense_query_over_option_is_buggy ... ok
+test query::state::tests::right_world_get - should panic ... ok
+test query::state::tests::query_default_filters_updates_is_dense ... ok
+test query::state::tests::query_respects_default_filters ... ok
+test query::state::tests::right_world_get_many - should panic ... ok
+test query::state::tests::transmute_from_dense_to_sparse ... ok
+test query::state::tests::transmute_from_sparse_to_dense ... ok
+test query::state::tests::right_world_get_many_mut - should panic ... ok
+test query::state::tests::transmute_to_or_filter ... ok
+test query::state::tests::transmute_with_different_world - should panic ... ok
+test query::tests::any_query ... ok
+test query::tests::get_many_only_mut_checks_duplicates ... ok
+test query::tests::has_query ... ok
+test query::tests::many_entities ... ok
+test query::tests::multi_storage_query ... ok
+test query::tests::mut_to_immut_query_methods_have_immut_item ... ok
+test query::tests::derived_worldqueries ... ok
+test query::tests::query_data_derive_empty ... ok
+test query::tests::query ... ok
+test query::tests::query_data_derive_where_clause ... ok
+test query::tests::query_data_derive_contiguous_tuple ... ok
+test query::tests::par_iter_mut_change_detection ... ok
+test query::tests::query_iter_combinations_sparse ... ok
+test query::tests::query_iter_combinations ... ok
+test query::tests::self_conflicting_worldquery - should panic ... ok
+test query::tests::query_filtered_iter_combinations ... ok
+test query::tests::summary_tick::moved_row_into_new_table_far_from_initial_summary ... ok
+test query::tests::summary_tick::change_after_long_idle ... ok
+test query::tests::par_iter_many_unique_visits_each_listed_entity_once ... ok
+test query::tests::summary_tick::moved_row_older_than_half_range ... ok
+test query::tests::summary_tick::non_dense_added_after_migration ... ok
+test query::tests::summary_tick::non_dense_or_filter ... ok
+test query::tests::summary_tick::observer_during_spawn_batch ... ok
+test query::tests::summary_tick::repopulated_table_far_from_previous_summary ... ok
+test query::tests::summary_tick::out_of_order_updates ... ok
+test query::tests::summary_tick_is_disabled_by_default ... ok
+test query::tests::summary_tick::summary_newer_than_this_run ... ok
+test query::tests::summary_tick_is_enabled_via_an_attribute ... ok
+test query::tests::summary_tick_is_updated_when_archetypes_change ... ok
+test query::tests::summary_ticks_reflect_changes_to_a_single_instance_of_a_component ... ok
+test query::tests::summary_tick_is_updated_when_archetypes_change_on_remove ... ok
+test query::tests::summary_ticks_reflect_changes_to_multiple_instances_of_a_component ... ok
+test reflect::entity_commands::tests::insert_reflect_bundle_with_registry ... ok
+test reflect::entity_commands::tests::insert_reflected ... ok
+test reflect::entity_commands::tests::remove_reflected ... ok
+test query::tests::summary_tick::new_table_far_from_initial_summary ... ok
+test reflect::entity_commands::tests::insert_reflected_with_registry ... ok
+test relationship::related_methods::tests::add_related_keeps_relationship_data ... ok
+test reflect::entity_commands::tests::remove_reflected_bundle ... ok
+test reflect::entity_commands::tests::insert_reflect_bundle ... ok
+test relationship::related_methods::tests::despawn_related_observers_can_access_relationship_data ... ok
+test reflect::entity_commands::tests::remove_reflected_bundle_with_registry ... ok
+test reflect::entity_commands::tests::remove_reflected_with_registry ... ok
+test relationship::related_methods::tests::insert_related_keeps_relationship_data ... ok
+test relationship::related_methods::tests::remove_all_related ... ok
+test relationship::related_methods::tests::insert_and_remove_recursive ... ok
+test relationship::related_methods::tests::replace_related_keeps_relationship_data ... ok
+test relationship::related_methods::tests::replace_related_keeps_relationship_target_data ... ok
+test relationship::relationship_source_collection::tests::entity_relationship_source_collection ... ok
+test relationship::related_methods::tests::replace_related_works ... ok
+test relationship::relationship_source_collection::tests::entity_index_map ... ok
+test relationship::relationship_source_collection::tests::one_to_one_relationship_reinsert ... ok
+test relationship::relationship_source_collection::tests::one_to_one_relationship_shared_target ... ok
+test relationship::relationship_source_collection::tests::one_to_one_relationships ... ok
+test relationship::relationship_source_collection::tests::smallvec_ordered_relationship_source_collection ... ok
+test relationship::relationship_source_collection::tests::vec_ordered_relationship_source_collection ... ok
+test relationship::relationship_source_collection::tests::smallvec_relationship_source_collection ... ok
+test relationship::relationship_source_collection::tests::vec_relationship_source_collection ... ok
+test relationship::tests::custom_relationship ... ok
+test relationship::tests::component_hooks_compatibility ... ok
+test relationship::tests::relationship_target_with_multiple_non_target_fields_compiles ... ok
+test relationship::tests::dynamically_traverse_hierarchy ... ok
+test relationship::tests::relationship_accessor ... ok
+test relationship::tests::relationship_with_multiple_non_target_fields_compiles ... ok
+test relationship::tests::relationship_with_multiple_unnamed_non_target_fields_compiles ... ok
+test relationship::tests::insert_batch_with_relationship ... ok
+test relationship::tests::relationship_with_missing_target_fails ... ok
+test relationship::tests::self_relationship_fails_by_default ... ok
+test relationship::tests::self_relationship_removal_with_allow_self_referential ... ok
+test relationship::tests::parent_child_relationship_with_custom_relationship ... ok
+test resource::tests::derive_resource_component_features ... ok
+test relationship::tests::spawn_batch_with_relationship ... ok
+test resource::tests::derive_resource_require_features ... ok
+test resource::tests::get_multiple_dynamic_resources ... ok
+test resource::tests::is_resource_presence ... ok
+test schedule::condition::tests::distributive_run_if_compiles ... ok
+test query::tests::query_filtered_exactsizeiterator_len ... ok
+test resource::tests::unique_resource_entities ... ok
+test relationship::tests::self_relationship_succeeds_with_allow_self_referential ... ok
+test schedule::condition::tests::multiple_run_conditions_is_and_operation ... ok
+test schedule::condition::tests::multiple_run_conditions ... ok
+test schedule::condition::tests::run_condition ... ok
+test schedule::condition::tests::combinators_with_maybe_failing_condition ... ok
+test schedule::condition::tests::run_if_error_contains_system ... ok
+test schedule::executor::multi_threaded::tests::exclusive_system_reporting_send_releases_the_local_thread ... ok
+test schedule::condition::tests::run_condition_combinators ... ok
+test schedule::executor::multi_threaded::tests::check_spawn_exclusive_system_task_miri ... ok
+test schedule::executor::multi_threaded::tests::skipped_systems_notify_dependents ... ok
+test schedule::executor::tests::missing_resource_panics_multi_threaded - should panic ... ok
+test schedule::executor::tests::piped_system_first_system_panics - should panic ... ok
+test schedule::executor::tests::missing_resource_panics_single_threaded - should panic ... ok
+test schedule::executor::tests::piped_system_panic_and_skip - should panic ... ok
+test schedule::executor::tests::piped_system_panic_and_panic - should panic ... ok
+test schedule::executor::multi_threaded::tests::panic_to_error ... ok
+test schedule::executor::tests::piped_system_second_system_panics - should panic ... ok
+test schedule::executor::tests::piped_system_skip_and_panic ... ok
+test schedule::executor::tests::piped_system_second_system_skipped ... ok
+test schedule::executor::tests::piped_system_skip_and_skip ... ok
+test schedule::executor::tests::single_and_populated_skipped_and_run_multithreaded ... ok
+test schedule::executor::tests::piped_systems_first_system_skipped ... ok
+test schedule::executor::validation_tests::adapter_system_validation_failure ... ok
+test schedule::executor::validation_tests::adapter_system_validation_skip ... ok
+test schedule::executor::validation_tests::dyn_system_param_validation_skip ... ok
+test schedule::executor::validation_tests::builder_system_validation_failure ... ok
+test schedule::executor::tests::single_and_populated_skipped_and_run_singlethreaded ... ok
+test schedule::executor::validation_tests::dyn_system_param_validation_success ... ok
+test schedule::executor::validation_tests::builder_system_validation_skip ... ok
+test schedule::executor::validation_tests::dyn_system_param_validation_failure ... ok
+test schedule::executor::validation_tests::exclusive_system_validation_failure ... ok
+test schedule::executor::validation_tests::exclusive_system_validation_success ... ok
+test schedule::executor::validation_tests::function_system_validation_skip ... ok
+test schedule::executor::validation_tests::function_system_validation_failure_is_error ... ok
+test schedule::executor::validation_tests::function_system_validation_success ... ok
+test schedule::executor::validation_tests::param_set_validation_failure ... ok
+test schedule::executor::validation_tests::pipe_system_validation_failure_in_first ... ok
+test schedule::executor::validation_tests::param_set_validation_skip ... ok
+test schedule::executor::validation_tests::param_set_validation_success ... ok
+test schedule::executor::validation_tests::pipe_system_validation_skip_in_first ... ok
+test schedule::executor::validation_tests::pipe_system_validation_failure_in_second ... ok
+test schedule::executor::validation_tests::pipe_system_validation_skip_in_second ... ok
+test schedule::executor::validation_tests::validation_skips_system_in_schedule_singlethreaded ... ok
+test schedule::executor::validation_tests::validation_skips_system_in_schedule_multithreaded ... ok
+test schedule::graph::dag::tests::disjoint_groups ... ok
+test schedule::graph::dag::tests::analyze ... ok
+test schedule::graph::dag::tests::flatten_undirected ... ok
+test schedule::graph::dag::tests::flatten ... ok
+test schedule::graph::dag::tests::group_by_key ... ok
+test schedule::graph::dag::tests::mark_dirty ... ok
+test schedule::graph::dag::tests::toposort ... ok
+test schedule::graph::dag::tests::overlapping_groups ... ok
+test schedule::graph::graph_map::tests::node_order_preservation ... ok
+test schedule::graph::graph_map::tests::strongly_connected_components ... ok
+test schedule::graph::tarjan_scc::tests::a_b_c_a ... ok
+test schedule::node::tests::system_sets ... ok
+test schedule::node::tests::systems ... ok
+test schedule::schedule::tests::add_systems_to_non_existing_schedule ... ok
+test schedule::schedule::tests::add_systems_to_existing_schedule ... ok
+test schedule::schedule::tests::a_removed_set_can_be_used_again ... ok
+test schedule::schedule::tests::after_weak_orders_conflicting_sets_with_finish_edge ... ok
+test schedule::schedule::tests::build_pass_iteration_order ... ok
+test schedule::schedule::tests::adds_multiple_consecutive_syncs ... ok
+test schedule::schedule::tests::ambiguous_with_not_breaking_run_conditions ... ok
+test schedule::schedule::tests::before_weak_keeps_finish_dependency_for_deferred ... ok
+test schedule::schedule::tests::before_weak_orders_conflicting_systems ... ok
+test schedule::schedule::tests::chain_weak_between_non_conflicting_sets_adds_no_edges ... ok
+test schedule::schedule::tests::bubble_sync_point_through_ignore_deferred_node ... ok
+test schedule::schedule::tests::chain_ignore_deferred_around_weak_group_fans_out_without_sync_point ... ok
+test schedule::schedule::tests::chain_weak_between_ignore_deferred_groups_drops_edge_between_them ... ok
+test schedule::schedule::tests::before_weak_between_non_conflicting_sets_adds_no_edges ... ok
+test schedule::schedule::tests::chain_weak_keeps_finish_dependency_for_deferred ... ok
+test schedule::schedule::tests::chain_weak_keeps_finish_dependency_for_exclusive ... ok
+test schedule::schedule::tests::chain_weak_orders_conflicting_systems ... ok
+test schedule::schedule::tests::chain_weak_orders_conflicting_systems_with_finish_edge ... ok
+test schedule::schedule::tests::chain_weak_between_sets_fans_out_conflict_edges ... ok
+test schedule::schedule::tests::chain_weak_orders_system_with_conflicting_condition_before_writer ... ok
+test schedule::schedule::tests::chain_weak_orders_writer_before_set_with_conflicting_condition ... ok
+test schedule::schedule::tests::conditional_explicit_sync_point_not_used_as_auto_sync_point ... ok
+test schedule::schedule::tests::chain_weak_materializes_transitive_conflict_edge ... ok
+test schedule::schedule::tests::configure_set_on_existing_schedule ... ok
+test schedule::schedule::tests::conditional_explicit_sync_point_not_used_as_auto_sync_point_condition_on_chain ... ok
+test schedule::schedule::tests::conditional_explicit_sync_point_not_used_as_auto_sync_point_condition_on_nested_system_set ... ok
+test schedule::schedule::tests::conditional_explicit_sync_point_not_used_as_auto_sync_point_condition_on_system_set ... ok
+test schedule::schedule::tests::chain_weak_adds_no_edges_for_non_conflicting_systems ... ok
+test schedule::schedule::tests::get_a_system_key ... ok
+test schedule::schedule::tests::configure_set_on_new_schedule ... ok
+test schedule::schedule::tests::get_system_keys_with_same_name ... ok
+test schedule::schedule::tests::disable_auto_sync_points ... ok
+test schedule::schedule::tests::get_system_keys_in_set ... ok
+test schedule::schedule::tests::chain_weak_orders_writer_before_system_with_conflicting_condition ... ok
+test schedule::schedule::tests::inserts_a_sync_point ... ok
+test schedule::schedule::tests::do_not_consider_ignore_deferred_before_exclusive_system ... ok
+test schedule::schedule::tests::explicit_sync_point_used_as_auto_sync_point ... ok
+test schedule::schedule::tests::merges_sync_points_into_one ... ok
+test schedule::schedule::tests::no_sync_chain::chain_all ... ok
+test schedule::schedule::tests::no_sync_chain::chain_first ... ok
+test schedule::schedule::tests::no_sync_edges::set_to_set_after ... ok
+test schedule::schedule::tests::no_sync_edges::set_to_set_before ... ok
+test schedule::schedule::tests::no_sync_edges::system_to_system_before ... ok
+test schedule::schedule::tests::no_sync_edges::set_to_system_before ... ok
+test schedule::schedule::tests::ignore_deferred_still_syncs_before_exclusive_system_in_weak_chain ... ok
+test schedule::schedule::tests::no_sync_chain::chain_second ... ok
+test schedule::schedule::tests::no_sync_edges::system_to_system_after ... ok
+test schedule::schedule::tests::no_sync_edges::set_to_system_after ... ok
+test schedule::schedule::tests::remove_a_system ... ok
+test schedule::schedule::tests::no_sync_chain::only_chain_outside ... ok
+test schedule::set::tests::system_set_matches_default_system_set ... ok
+test schedule::schedule::tests::remove_a_system_and_still_ordered ... ok
+test schedule::schedule::tests::remove_a_set_and_still_ordered ... ok
+test schedule::schedule::tests::remove_multiple_systems ... ok
+test schedule::set::tests::test_derive_schedule_label ... ok
+test schedule::schedule::tests::remove_a_system_with_dependencies ... ok
+test schedule::schedule::tests::unchanged_auto_insert_apply_deferred_has_no_effect ... ok
+test schedule::schedule::tests::strict_chain_after_weak_group_waits_for_whole_group ... ok
+test schedule::schedule::tests::weak_set_ordering_with_ignore_deferred_adds_no_sync_point ... ok
+test schedule::schedule::tests::weak_ordering_keeps_edge_shared_with_strict_ordering ... ok
+test schedule::schedule::tests::test_default_error_handler ... ok
+test schedule::schedule::tests::weak_chain_leaves_explicit_strict_edge_intact ... ok
+test schedule::set::tests::test_derive_system_set ... ok
+test schedule::schedule::tests::weak_edge_after_ignore_deferred_edge_gets_bubbled_sync_point ... ok
+test schedule::set::tests::system_set_matches_default_system_set_exclusive ... ok
+test schedule::set::tests::test_schedule_label ... ok
+test schedule::tests::conditions::system_conditions_and_change_detection ... ok
+test schedule::tests::conditions::mixed_conditions_and_change_detection ... ok
+test schedule::tests::conditions::run_exclusive_system_with_condition ... ok
+test schedule::tests::conditions::system_set_conditions_and_change_detection ... ok
+test schedule::tests::conditions::multiple_conditions_on_system_sets ... ok
+test schedule::tests::conditions::system_with_condition_result_bool ... ok
+test schedule::tests::conditions::multiple_conditions_on_system ... ok
+test schedule::tests::conditions::systems_nested_in_system_sets ... ok
+test schedule::tests::conditions::system_with_condition_bool ... ok
+test schedule::tests::schedule_build_errors::configure_system_type_set - should panic ... ok
+test schedule::tests::schedule_build_errors::ambiguity ... ok
+test schedule::tests::schedule_build_errors::cross_dependency ... ok
+test schedule::tests::schedule_build_errors::dependency_loop ... ok
+test schedule::tests::conditions::systems_with_distributive_condition ... ok
+test schedule::tests::schedule_build_errors::dependency_loop_from_chain ... ok
+test schedule::tests::schedule_build_errors::hierarchy_cycle ... ok
+test schedule::tests::schedule_build_errors::hierarchy_loop ... ok
+test schedule::tests::schedule_build_errors::dependency_cycle ... ok
+test schedule::tests::schedule_build_errors::hierarchy_redundancy ... ok
+test schedule::tests::schedule_build_errors::sets_have_order_but_intersect ... ok
+test schedule::tests::system_ambiguity::ambiguous_with_label ... ok
+test schedule::tests::system_ambiguity::ambiguous_with_system ... ok
+test schedule::tests::schedule_build_errors::system_type_set_ambiguity ... ok
+test schedule::tests::system_ambiguity::filtered_components ... ok
+test schedule::tests::system_ambiguity::events ... ok
+test schedule::tests::system_ambiguity::ignore_all_ambiguities ... ok
+test schedule::tests::system_ambiguity::components ... ok
+test schedule::tests::system_ambiguity::before_and_after ... ok
+test schedule::tests::system_ambiguity::nonsend ... ok
+test schedule::tests::system_ambiguity::exclusive ... ok
+test schedule::tests::system_ambiguity::ignore_component_resource_ambiguities ... ok
+test schedule::tests::system_ambiguity::read_component_and_entity_mut ... ok
+test schedule::tests::system_ambiguity::read_world ... ok
+test schedule::tests::system_ambiguity::one_of_everything ... ok
+test schedule::tests::system_execution::failed_systems_should_update_change_ticks ... ok
+test schedule::tests::system_execution::parallel_execution ... ok
+test schedule::tests::system_ambiguity::read_only ... ok
+test schedule::tests::system_ambiguity::resource_and_entity_mut ... ok
+test schedule::tests::system_ambiguity::resources ... ok
+test schedule::tests::system_execution::run_exclusive_system ... ok
+test schedule::tests::system_execution::run_system ... ok
+test schedule::tests::system_ambiguity::resource_mut_and_entity_ref ... ok
+test schedule::tests::system_ambiguity::write_component_and_entity_ref ... ok
+test schedule::tests::system_execution::exclusive_system_change_detection ... ok
+test spawn::tests::spawn ... ok
+test spawn::tests::spawn_with ... ok
+test storage::sparse_set::tests::sparse_sets ... ok
+test spawn::tests::spawn_iter ... ok
+test schedule::tests::system_ordering::add_systems_correct_order ... ok
+test storage::table::tests::only_one_empty_table ... ok
+test storage::blob_array::tests::make_sure_zst_components_get_dropped - should panic ... ok
+test spawn::tests::with_one_related ... ok
+test spawn::tests::with_related ... ok
+test schedule::tests::system_ordering::order_exclusive_systems ... ok
+test storage::table::tests::table ... ok
+test system::access::tests::check_compatibility ... ok
+test storage::table::tests::shrink::an_emptied_table_frees_its_storage_and_grows_again ... ok
+test system::access::tests::check_default_access ... ok
+test storage::sparse_set::tests::sparse_set ... ok
+test system::access::tests::check_exclusive_access ... ok
+test storage::table::tests::shrink::shrinking_keeps_at_least_min_capacity ... ok
+test storage::table::tests::shrink::a_shrunk_table_grows_again ... ok
+test storage::table::tests::shrink::shrinking_keeps_values_ticks_and_order ... ok
+test schedule::tests::system_ordering::add_systems_correct_order_nested ... ok
+test system::access::tests::check_shared_access ... ok
+test schedule::tests::system_ordering::order_systems ... ok
+test storage::table::tests::shrink::a_full_table_keeps_its_capacity ... ok
+test system::access::tests::conflict_reporting ... ok
+test system::access::tests::conversion_to_access_sets ... ok
+test system::access::tests::extending_access ... ok
+test system::access::tests::try_extend_exclusive_err_on_exclusive ... ok
+test system::access::tests::try_extend_exclusive_err_on_shared ... ok
+test system::access::tests::try_extend_metadata_err_on_exclusive ... ok
+test system::access::tests::try_extend_single_returns_correctly ... ok
+test system::builder::tests::builder_system_name ... ok
+test system::builder::tests::local_builder ... ok
+test system::builder::tests::dyn_builder ... ok
+test system::builder::tests::custom_param_builder ... ok
+test system::builder::tests::multi_param_builder ... ok
+test system::builder::tests::multi_param_builder_inference ... ok
+test system::builder::tests::query_builder_result_infallible ... ok
+test system::builder::tests::query_builder_state ... ok
+test system::builder::tests::param_set_vec_builder ... ok
+test system::builder::tests::param_set_builder ... ok
+test system::builder::tests::query_builder ... ok
+test system::builder::tests::query_builder_system_result_fallible ... ok
+test system::combinator::tests::pipe_system_names ... ok
+test system::builder::tests::vec_builder ... ok
+test system::commands::tests::despawn_all_command_despawns ... ok
+test system::commands::tests::append ... ok
+test system::commands::tests::commands ... ok
+test system::combinator::tests::exclusive_system_piping_is_possible ... ok
+test system::commands::tests::despawn_all_where_command_checks ... ok
+test system::combinator::tests::pipe_system_zst ... ok
+test system::combinator::tests::combinator_with_error_handler_access ... ok
+test system::commands::tests::entity_commands_entry ... ok
+test system::commands::tests::insert_components ... ok
+test system::commands::tests::insert_component_if_not_equal ... ok
+test system::commands::tests::insert_resource_if_not_equal ... ok
+test system::commands::tests::remove_component_with_required_components ... ok
+test system::commands::tests::test_commands_are_send_and_sync ... ok
+test system::commands::tests::remove_components ... ok
+test system::function_system::tests::into_system_type_id_consistency ... ok
+test system::commands::tests::remove_resources ... ok
+test system::commands::tests::remove_components_by_id ... ok
+test system::commands::tests::track_spawn_ticks ... ok
+test system::commands::tests::unregister_system_cached_commands ... ok
+test system::input::tests::compatible_input ... ok
+test system::input::tests::option_input ... ok
+test system::system::tests::command_processing ... ok
+test system::system::tests::non_send ... ok
+test system::input::tests::two_tuple ... ok
+test system::system::tests::run_system_once_invalid_params ... ok
+test system::system_param::tests::exclusive_systems_are_non_send ... ok
+test system::system::tests::run_system_once ... ok
+test system::observer_system::tests::test_piped_observer_systems_no_input ... ok
+test system::observer_system::tests::test_piped_observer_systems_with_inputs ... ok
+test system::system_param::tests::metadata_readers_work ... ok
+test system::system::tests::run_two_systems ... ok
+test system::system_param::tests::mutable_world_conflicts_with_archetypes - should panic ... ok
+test system::system_param::tests::missing_resource_error - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_bundles - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_commands_first - should panic ... ok
+test system::query::tests::get_many_uniqueness ... ok
+test system::system_param::tests::mutable_world_conflicts_with_commands_second - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_components - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_deferred_world - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_entities_first - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_empty_query - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_entities_second - should panic ... ok
+test system::system_param::tests::missing_message_error - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_entity_allocator - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_immutable_world - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_optional_entities - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_optional_query - should panic ... ok
+test system::system_param::tests::mutable_world_conflicts_with_query - should panic ... ok
+test system::system_param::tests::mutable_world_param_set_conflicts_outside - should panic ... ok
+test system::system_param::tests::mutable_world_param_set_conflicts_outside_reverse - should panic ... ok
+test system::system_param::tests::mutable_world_param_set_works ... ok
+test system::system_param::tests::mutable_world_with_query_and_system_state_works ... ok
+test system::system_param::tests::non_send_alias - should panic ... ok
+test system::system_param::tests::non_send_and_entities - should panic ... ok
+test system::system_param::tests::non_sync_local ... ok
+test system::system_param::tests::system_param_const_generics ... ok
+test system::system_param::tests::res_and_entities - should panic ... ok
+test system::system_param::tests::res_and_entities_filtered ... ok
+test system::system_param::tests::param_set_non_send_first ... ok
+test system::system_param::tests::query_and_query_state_works ... ok
+test system::system_param::tests::param_set_non_send_second ... ok
+test system::system_param::tests::system_param_flexibility ... ok
+test system::system_param::tests::system_param_generic_bounds ... ok
+test system::system_param::tests::system_param_invariant_lifetime ... ok
+test system::system_param::tests::system_param_field_limit ... ok
+test system::system_param::tests::system_param_phantom_data ... ok
+test system::system_param::tests::system_param_private_fields ... ok
+test system::system_param::tests::system_param_map_access_conflict ... ok
+test system::system_param::tests::system_param_where_clause ... ok
+test system::system_param::tests::system_param_struct_variants ... ok
+test system::system_param::tests::system_param_name_collision ... ok
+test system::system_registry::tests::cached_fallible_system_commands_can_fail - should panic ... ok
+test system::system_registry::tests::cached_fallible_system_commands ... ok
+test system::system_registry::tests::cached_fallible_system ... ok
+test system::system_registry::tests::cached_system ... ok
+test system::system_registry::tests::cached_system_into_same_system_type ... ok
+test system::system_param::tests::test_exclusive_system_params ... ok
+test system::system_registry::tests::cached_system_adapters ... ok
+test system::system_registry::tests::change_detection ... ok
+test system::system_registry::tests::despawn_unused ... ok
+test system::system_registry::tests::cached_system_commands ... ok
+test system::system_registry::tests::exclusive_system ... ok
+test system::system_registry::tests::fallible_system ... ok
+test system::system_registry::tests::input_values ... ok
+test system::system_registry::tests::local_variables ... ok
+test system::system_registry::tests::run_system_invalid_params ... ok
+test system::system_registry::tests::run_system_recursive ... ok
+test system::system_registry::tests::output_values ... ok
+test system::system_registry::tests::system_handle_template ... ok
+test system::system_registry::tests::run_system_with_owned_system_handle ... ok
+test system::system_registry::tests::nested_systems_with_inputs ... ok
+test system::system_registry::tests::nested_systems ... ok
+test system::system_registry::tests::run_system_exclusive_adapters ... ok
+test system::system_registry::tests::system_with_input_mut ... ok
+test system::system_registry::tests::system_with_input_ref ... ok
+test system::system_registry::tests::wrong_system_type ... ok
+test system::tests::any_of_with_conflicting - should panic ... ok
+test system::tests::any_of_with_empty_and_mut ... ok
+test system::tests::any_of_with_mut_and_option - should panic ... ok
+test system::tests::any_of_with_entity_and_mut ... ok
+test system::tests::any_of_with_mut_and_ref - should panic ... ok
+test system::tests::any_of_with_ref_and_mut - should panic ... ok
+test system::tests::any_of_has_no_filter_with - should panic ... ok
+test system::tests::any_of_doesnt_remove_unrelated_filter_with ... ok
+test system::tests::any_of_has_filter_with_when_both_have_it ... ok
+test system::tests::any_of_and_without ... ok
+test system::tests::assert_deferred_world_and_empty_query_does_not_conflict_first ... ok
+test system::tests::assert_deferred_world_and_empty_query_does_not_conflict_second ... ok
+test system::tests::any_of_with_and_without_common ... ok
+test system::tests::any_of_working ... ok
+test system::tests::assert_deferred_world_and_entity_ref_system_does_conflict_first - should panic ... ok
+test system::tests::assert_entity_mut_system_does_conflict - should panic ... ok
+test system::tests::assert_deferred_world_and_entity_ref_system_does_conflict_second - should panic ... ok
+test system::tests::assert_system_does_not_conflict - should panic ... ok
+test system::tests::assert_entity_ref_and_entity_mut_system_does_conflict - should panic ... ok
+test system::tests::assert_world_and_entity_mut_system_does_conflict_first - should panic ... ok
+test system::tests::assert_world_and_entity_mut_system_does_conflict_second - should panic ... ok
+test system::tests::changed_trackers_or_conflict - should panic ... ok
+test system::tests::can_have_16_parameters ... ok
+test system::tests::conflicting_query_immut_system - should panic ... ok
+test system::tests::conflicting_query_mut_system - should panic ... ok
+test system::tests::assert_systems ... ok
+test system::tests::conflicting_query_sets_system - should panic ... ok
+test system::tests::changed_resource_system ... ok
+test system::tests::conflicting_query_with_query_set_system - should panic ... ok
+test system::tests::commands_param_set ... ok
+test system::tests::conflicting_system_resources - should panic ... ok
+test system::tests::conflicting_system_resources_multiple_mutable - should panic ... ok
+test system::tests::long_life_test ... ok
+test system::tests::disjoint_query_mut_system ... ok
+test system::tests::get_system_conflicts ... ok
+test system::tests::immutable_mut_test ... ok
+test system::tests::conflicting_system_resources_reverse_order - should panic ... ok
+test system::tests::disjoint_query_mut_read_component_system ... ok
+test system::tests::mut_nested_query_conflicts_with_earlier_query - should panic ... ok
+test system::tests::mut_nested_query_conflicts_with_later_query - should panic ... ok
+test system::tests::nested_query_conflicts_with_earlier_query - should panic ... ok
+test system::tests::mut_nested_query_conflicts_with_main_query - should panic ... ok
+test system::tests::convert_mut_to_immut ... ok
+test system::tests::nested_query_conflicts_with_later_query - should panic ... ok
+test system::tests::into_iter_impl ... ok
+test system::tests::nondiverging_never_trait_impls ... ok
+test system::tests::non_send_option_system ... ok
+test system::tests::local_system ... ok
+test system::tests::option_has_no_filter_with - should panic ... ok
+test system::tests::nested_query_conflicts_with_main_query - should panic ... ok
+test system::tests::non_send_system ... ok
+test system::tests::nonconflicting_system_resources ... ok
+test system::tests::or_expanded_nested_or_with_and_disjoint_without - should panic ... ok
+test system::tests::or_doesnt_remove_unrelated_filter_with ... ok
+test system::tests::option_doesnt_remove_unrelated_filter_with ... ok
+test system::tests::or_expanded_nested_with_and_disjoint_nested_without - should panic ... ok
+test system::tests::or_expanded_nested_with_and_common_nested_without ... ok
+test system::tests::or_expanded_nested_with_and_disjoint_without - should panic ... ok
+test system::tests::or_expanded_with_and_disjoint_nested_without - should panic ... ok
+test system::tests::or_expanded_nested_with_and_without_common ... ok
+test system::tests::or_expanded_with_and_without_common ... ok
+test system::tests::or_has_no_filter_with - should panic ... ok
+test system::tests::simple_fallible_exclusive_system ... ignored
+test system::tests::simple_fallible_system ... ignored
+test system::tests::or_with_without_and_compatible_with_without ... ok
+test system::tests::or_has_filter_with ... ok
+test system::tests::pipe_change_detection ... ok
+test system::tests::query_is_empty ... ok
+test system::tests::panic_inside_system - should panic ... ok
+test system::tests::read_system_state ... ok
+test system::tests::query_set_system ... ok
+test system::tests::or_has_filter_with_when_both_have_it ... ok
+test system::tests::or_param_set_system ... ok
+test system::tests::simple_system ... ok
+test system::tests::system_state_archetype_update ... ok
+test system::tests::system_state_invalid_world - should panic ... ok
+test system::tests::system_state_change_detection ... ok
+test system::tests::system_state_spawned ... ok
+test system::tests::with_and_disjoint_or_empty_without - should panic ... ok
+test system::tests::removal_tracking ... ok
+test template::tests::option_template ... ok
+test system::tests::write_system_state ... ok
+test system::tests::with_input ... ok
+test system::tests::with_input_from ... ok
+test tests::clone_entities ... ok
+test tests::added_queries ... ok
+test system::tests::test_combinator_clone ... ok
+test tests::add_remove_components ... ok
+test tests::added_tracking ... ok
+test tests::changed_query ... ok
+test tests::clear_entities ... ok
+test tests::changed_trackers ... ok
+test tests::empty_spawn ... ok
+test tests::bundle_derive ... ok
+test tests::duplicate_components_panic - should panic ... ok
+test tests::despawn_mixed_storage ... ok
+test tests::entity_mut_and_entity_mut_query_panic - should panic ... ok
+test tests::entity_ref_and_entity_mut_query_panic - should panic ... ok
+test tests::changed_trackers_sparse ... ok
+test tests::entity_ref_and_entity_ref_query_no_panic ... ok
+test tests::entity_ref_and_mut_query_panic - should panic ... ok
+test tests::filtered_query_access ... ok
+test system::tests::world_collections_system ... ok
+test tests::exact_size_query ... ok
+test tests::insert_batch ... ok
+test tests::insert_overwrite_drop_sparse ... ok
+test tests::despawn_table_storage ... ok
+test tests::insert_batch_same_archetype ... ok
+test tests::insert_batch_if_new ... ok
+test tests::map_enum_entities ... ok
+test tests::map_struct_entities ... ok
+test tests::insert_overwrite_drop ... ok
+test tests::mut_and_entity_ref_query_panic - should panic ... ok
+test tests::mut_and_ref_query_panic - should panic ... ok
+test tests::non_send ... ok
+test tests::multiple_worlds_same_query_for_each - should panic ... ok
+test tests::multiple_worlds_same_query_get - should panic ... ok
+test tests::multiple_worlds_same_query_iter - should panic ... ok
+test tests::non_send_drop_from_same_thread ... ok
+test tests::non_send_points_to_distinct_data ... ok
+test tests::par_for_each_sparse ... ok
+test tests::mut_and_mut_query_panic - should panic ... ok
+test tests::par_for_each_dense ... ok
+test tests::non_send_panic - should panic ... ok
+test tests::query_filter_with_for_each ... ok
+test tests::query_filter_with_sparse ... ok
+test tests::query_filter_with_sparse_for_each ... ok
+test tests::non_send_drop_from_different_thread ... ok
+test tests::query_filter_without ... ok
+test tests::query_filters_dont_collide_with_fetches ... ok
+test tests::query_all_for_each ... ok
+test tests::query_all ... ok
+test tests::query_filter_with ... ok
+test tests::query_sparse_component ... ok
+test tests::query_missing_component ... ok
+test tests::query_optional_component_sparse ... ok
+test tests::query_get ... ok
+test tests::random_access ... ok
+test tests::query_optional_component_sparse_no_match ... ok
+test tests::query_get_works_across_sparse_removal ... ok
+test tests::ref_and_mut_query_panic - should panic ... ok
+test tests::remove ... ok
+test tests::query_optional_component_table ... ok
+test system::tests::get_many_is_ordered ... ok
+test tests::remove_missing ... ok
+test tests::query_single_component ... ok
+test tests::resource_scope ... ok
+test tests::sparse_set_add_remove_many ... ok
+test tests::resource ... ok
+test tests::resource_scope_unwind ... ok
+test tests::spawning_with_manual_entity_allocation ... ok
+test tests::stateful_query_handles_new_archetype ... ok
+test tests::spawn_batch ... ok
+test tests::remove_tracking ... ok
+test tests::query_single_component_for_each ... ok
+test tests::resource_scope_resources_cleared ... ok
+test world::command_queue::test::test_command_is_send ... ok
+test tests::try_insert_batch ... ok
+test tests::try_insert_batch_if_new ... ok
+test tests::take ... ok
+test world::command_queue::test::test_command_queue_inner ... ok
+test world::command_queue::test::test_command_queue_inner_drop_early ... ok
+test tests::test_is_archetypal_size_hints ... ok
+test world::command_queue::test::test_command_queue_inner_drop ... ok
+test world::command_queue::test::test_command_queue_inner_nested_panic_safe_handled ... ok
+test world::command_queue::test::test_command_queue_inner_panic_safe_handled ... ok
+test world::entity_access::tests::adding_observer_updates_location ... ok
+test world::command_queue::test::test_command_queue_inner_panic_safe_panic ... ok
+test world::command_queue::test::test_command_queue_inner_nested_panic_safe_panic ... ok
+test world::entity_access::tests::bundle_remove_only_triggers_for_present_components ... ok
+test world::entity_access::tests::command_despawns_dont_invalidate_entity_world_muts ... ok
+test world::entity_access::tests::archetype_modifications_trigger_flush ... ok
+test world::entity_access::tests::despawning_entity_updates_table_row ... ok
+test world::entity_access::tests::despawning_entity_updates_archetype_row ... ok
+test world::entity_access::tests::entity_mut_except ... ok
+test world::entity_access::tests::disjoint_access ... ok
+test world::entity_access::tests::entity_mut_except_conflicts_with_self - should panic ... ok
+test world::entity_access::tests::entity_mut_except_doesnt_conflict ... ok
+test world::entity_access::tests::command_ordering_is_correct ... ok
+test world::entity_access::tests::entity_mut_except_conflicts_with_other - should panic ... ok
+test world::entity_access::tests::entity_mut_insert_by_id ... ok
+test world::entity_access::tests::entity_mut_get_by_id ... ok
+test world::entity_access::tests::entity_mut_insert_bundle_by_id ... ok
+test world::entity_access::tests::entity_mut_remove_by_id ... ok
+test world::entity_access::tests::entity_mut_resource_scope ... ok
+test world::entity_access::tests::entity_mut_world_scope_panic ... ok
+test world::entity_access::tests::entity_mut_resource_scope_panic ... ok
+test world::entity_access::tests::entity_ref_except ... ok
+test world::entity_access::tests::entity_ref_except_conflicts_with_self - should panic ... ok
+test world::entity_access::tests::entity_ref_except_doesnt_conflict ... ok
+test world::entity_access::tests::entity_ref_get_by_id_invalid_component_id ... ok
+test world::entity_access::tests::entity_ref_get_by_id ... ok
+test world::entity_access::tests::entity_ref_except_conflicts_with_other - should panic ... ok
+test world::entity_access::tests::filtered_entity_mut_missing ... ok
+test world::entity_access::tests::entity_world_mut_clone_with_move_and_require ... ok
+test world::entity_access::tests::filtered_entity_mut_normal ... ok
+test world::entity_access::tests::filtered_entity_ref_missing ... ok
+test world::entity_access::tests::entity_world_mut_clone_and_move_components ... ok
+test world::entity_access::tests::filtered_entity_ref_normal ... ok
+test world::entity_access::tests::get_by_id_vec ... ok
+test world::entity_access::tests::get_by_id_array ... ok
+test world::entity_access::tests::get_components_mut ... ok
+test world::entity_access::tests::get_components ... ok
+test world::entity_access::tests::get_mut_by_id_array ... ok
+test world::entity_access::tests::get_mut_by_id_unchecked ... ok
+test world::entity_access::tests::get_mut_by_id_vec ... ok
+test world::entity_access::tests::entity_mut_get_by_id_invalid_component_id ... ok
+test world::entity_access::tests::inserting_dense_updates_archetype_row ... ok
+test world::entity_access::tests::inserting_dense_updates_table_row ... ok
+test world::entity_access::tests::entity_mut_reborrow_scope_panic ... ok
+test world::entity_access::tests::location_on_despawned_entity_panics - should panic ... ok
+test world::entity_access::tests::inserting_sparse_updates_archetype_row ... ok
+test world::entity_access::tests::entity_mut_except_registers_components ... ok
+test world::entity_access::tests::mut_compatible_with_entity ... ok
+test world::entity_access::tests::mut_incompatible_with_mutable_query - should panic ... ok
+test world::entity_access::tests::mut_incompatible_with_read_only_component - should panic ... ok
+test world::entity_access::tests::mut_compatible_with_resource_mut ... ok
+test world::entity_access::tests::mut_compatible_with_resource ... ok
+test world::entity_access::tests::mut_incompatible_with_read_only_query - should panic ... ok
+test world::entity_access::tests::mut_incompatible_with_resource - should panic ... ok
+test world::entity_access::tests::ref_incompatible_with_mutable_component - should panic ... ok
+test world::entity_access::tests::ref_incompatible_with_mutable_query - should panic ... ok
+test world::entity_access::tests::mut_incompatible_with_mutable_component - should panic ... ok
+test world::entity_access::tests::ref_compatible ... ok
+test world::entity_access::tests::ref_incompatible_with_resource_mut - should panic ... ok
+test world::entity_access::tests::removing_sparse_updates_archetype_row ... ok
+test world::entity_access::tests::spawned_after_swap_remove ... ok
+test world::entity_access::tests::retain_nothing ... ok
+test world::entity_access::tests::removing_dense_updates_table_row ... ok
+test world::entity_access::tests::retain_some_components ... ok
+test world::entity_access::tests::ref_compatible_with_resource ... ok
+test world::entity_access::tests::mut_incompatible_with_resource_mut - should panic ... ok
+test world::entity_access::tests::update_despawned_by_after_observers ... ok
+test world::entity_access::tests::with_component_activates_hooks ... ok
+test world::entity_access::tests::spawned_by_set_before_flush ... ok
+test world::entity_access::tests::using_despawned_entity_world_mut_panics - should panic ... ok
+test world::error::tests::fixing_panicking_entity_commands ... ok
+test world::entity_access::tests::ref_compatible_with_resource_mut ... ok
+test world::identifier::tests::world_id_cannot_be_exclusive_system_param - should panic ... ok
+test world::tests::custom_non_send_with_layout ... ok
+test world::spawn_batch::tests::spawn_batch_does_not_leak_entities ... ok
+test world::identifier::tests::world_ids_unique ... ok
+test world::tests::despawn_all_despawns_and_returns_entities_to_allocator ... ok
+test world::identifier::tests::world_id_system_param ... ok
+test world::reflect::tests::get_component_as_reflect ... ok
+test world::tests::entity_spawn_despawn_tracking ... ok
+test world::tests::entities_and_commands_deferred ... ok
+test world::tests::get_entity ... ok
+test world::reflect::tests::get_component_as_mut_reflect ... ok
+test world::tests::get_resource_by_id ... ok
+test world::tests::entities_and_commands ... ok
+test world::tests::get_entity_mut ... ok
+test world::tests::dynamic_resources_with_same_type_and_drop ... ok
+test world::tests::get_resource_mut_by_id ... ok
+test world::tests::dynamic_resource_by_id ... ok
+test world::tests::init_non_send_does_not_overwrite ... ok
+test world::tests::insert_resource_by_id_requires_is_resource - should panic ... ok
+test world::tests::init_resource_does_not_overwrite ... ok
+test world::tests::iter_resources ... ok
+test world::tests::new_world_has_disabling ... ok
+test world::tests::iter_resources_mut ... ok
+test world::tests::inspect_entity_components ... ok
+test world::tests::panic_while_overwriting_component ... ok
+test world::tests::iterate_entities ... ok
+test world::tests::spawn_empty_bundle ... ok
+test world::tests::resource_scope_ticks ... ok
+test world::tests::resource_query_after_resource_scope ... ok
+test world::tests::world_resource_entity ... ok
+test world::unsafe_world_cell::tests::as_unsafe_world_cell_readonly_component_mut_forbidden - should panic ... ok
+test world::unsafe_world_cell::tests::as_unsafe_world_cell_readonly_world_mut_forbidden - should panic ... ok
+test world::unsafe_world_cell::tests::as_unsafe_world_cell_readonly_resource_mut_forbidden - should panic ... ok
+test tests::table_add_remove_many ... ok
+test event::trigger_dispatch::tests::concurrent_dispatch_and_registration_churn_has_no_duplicate_delivery ... ok
+test tests::queue_register_component_toctou ... ok
+test event::trigger_dispatch::tests::concurrent_burst_has_exactly_one_enter_and_leave_per_round ... ok
+
+test result: ok. 1042 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.57s
+

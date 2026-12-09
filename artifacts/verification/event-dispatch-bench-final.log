@@ -1,0 +1,8 @@
+   Compiling bevy_ecs v0.20.0-dev (/home/dev/feedback/uid76661/crates/bevy_ecs)
+    Finished `release` profile [optimized] target(s) in 0.33s
+     Running `target/release/examples/trigger_dispatch_perf`
+trigger dispatch overhead benchmark (release, 2000000 alternating edges)
+subscribers= 1: direct=    4.78 ns, locked_legacy=   13.49 ns, component=   15.14 ns; ratio/direct=3.1668, ratio/locked=1.1219
+subscribers= 8: direct=   33.05 ns, locked_legacy=   41.34 ns, component=   44.68 ns; ratio/direct=1.3517, ratio/locked=1.0808
+subscribers=64: direct=  259.18 ns, locked_legacy=  267.48 ns, component=  284.72 ns; ratio/direct=1.0985, ratio/locked=1.0645
+subscribers=256: direct= 1043.45 ns, locked_legacy= 1052.39 ns, component= 1153.39 ns; ratio/direct=1.1054, ratio/locked=1.0960

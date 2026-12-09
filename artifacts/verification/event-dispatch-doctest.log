@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+   Doc-tests bevy_ecs
+
+running 1 test
+test crates/bevy_ecs/src/event/trigger_dispatch.rs - event::trigger_dispatch (line 14) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.16s
+
+all doctests ran in 2.25s; merged doctests compilation took 2.08s

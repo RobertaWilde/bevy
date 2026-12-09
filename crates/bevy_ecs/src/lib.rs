@@ -75,7 +75,12 @@ pub mod prelude {
         component::Component,
         entity::{ContainsEntity, Entity, EntityMapper},
         error::{BevyError, ContextExt, Result, ResultSeverityExt, Severity},
-        event::{EntityEvent, Event, EventPattern},
+        event::{
+            DispatchOutcome, DispatcherConfig, DispatcherStats, EntityEvent, Event, EventPattern,
+            RegistrationError, RegistrationKey, RejectReason, SubscriberId, Subscription,
+            TriggerDispatcher, TriggerDispatcherResource, TriggerEvent, TriggerPhase,
+            TriggerSignal,
+        },
         hierarchy::{ChildOf, ChildSpawner, ChildSpawnerCommands, Children},
         lifecycle::{Add, Despawn, Discard, Insert, Remove, RemovedComponents},
         message::{

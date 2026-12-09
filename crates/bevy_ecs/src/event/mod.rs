@@ -1,8 +1,10 @@
 //! [`Event`] functionality.
 mod trigger;
+pub mod trigger_dispatch;
 
 pub use bevy_ecs_macros::{EntityEvent, Event};
 pub use trigger::*;
+pub use trigger_dispatch::*;
 
 use crate::{
     bundle::Bundle,

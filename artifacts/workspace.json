@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid76661",
+  "B": "/home/dev/feedback/uid76661",
+  "sha": "82ee97f0017ed3170b990d0147116069a4160d91",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "bevyengine",
+    "repo": "bevy",
+    "sha": "82ee97f0017ed3170b990d0147116069a4160d91"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "bevy",
+    "cloneUrl": "https://github.com/RobertaWilde/bevy.git"
+  },
+  "at": "2026-12-09T22:45:14.944Z"
+}

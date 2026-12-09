@@ -1,0 +1,30 @@
+warning: consider adding a `;` to the last statement for consistent formatting
+   --> crates/bevy_tasks/src/task_scope.rs:239:17
+    |
+239 |                 self.runner.run(task, scope)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: add a `;` here: `self.runner.run(task, scope);`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#semicolon_if_nothing_returned
+    = note: requested on the command line with `-W clippy::semicolon-if-nothing-returned`
+
+warning: consider adding a `;` to the last statement for consistent formatting
+   --> crates/bevy_tasks/src/task_scope.rs:324:9
+    |
+324 | /         worker_hook(TaskWorker {
+325 | |             tasks: tasks.into_iter().collect(),
+326 | |             runner: &runner,
+327 | |         })
+    | |__________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#semicolon_if_nothing_returned
+help: add a `;` here
+    |
+324 |         worker_hook(TaskWorker {
+325 |             tasks: tasks.into_iter().collect(),
+326 |             runner: &runner,
+327 ~         });
+    |
+
+warning: `bevy_tasks` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p bevy_tasks -- ` to apply 2 suggestions)
+    Checking bevy_ecs v0.20.0-dev (/home/dev/feedback/uid76661/crates/bevy_ecs)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s

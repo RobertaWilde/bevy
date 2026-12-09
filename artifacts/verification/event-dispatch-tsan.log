@@ -1,0 +1,5 @@
+error: rustc 1.98.0-nightly is not supported by the following packages:
+  bevy_ecs@0.20.0-dev requires rustc 1.100.0
+  bevy_ecs@0.20.0-dev requires rustc 1.100.0
+  bevy_ptr@0.20.0-dev requires rustc 1.100.0
+

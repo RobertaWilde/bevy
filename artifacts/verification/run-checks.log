@@ -1,0 +1,47 @@
+== format ==
+== unit tests ==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running unittests src/lib.rs (/home/dev/feedback/uid76661/target/debug/build/bevy_ecs/9c3af5921f38d4c3/out/bevy_ecs-9c3af5921f38d4c3)
+
+running 11 tests
+test event::trigger_dispatch::tests::disabling_inside_resets_edge_guard_without_synthetic_leave ... ok
+test event::trigger_dispatch::tests::disabled_zone_rejects_signals_and_rearms_after_enable ... ok
+test event::trigger_dispatch::tests::duplicate_registration_is_keyed_and_table_has_hard_cap ... ok
+test event::trigger_dispatch::tests::forged_source_values_never_create_state_or_crash ... ok
+test event::trigger_dispatch::tests::same_frame_and_while_inside_repeated_enters_are_coalesced ... ok
+test event::trigger_dispatch::tests::kill_quest_progress_counts_five_real_entries_not_duplicates ... ok
+test event::trigger_dispatch::tests::enter_leave_cycle_preserves_actual_transition_count ... ok
+test event::trigger_dispatch::tests::single_enter_dispatches_exactly_once ... ok
+test event::trigger_dispatch::tests::subscription_guard_unregisters_immediately_and_forged_ids_are_rejected ... ok
+test event::trigger_dispatch::tests::concurrent_dispatch_and_registration_churn_has_no_duplicate_delivery ... ok
+test event::trigger_dispatch::tests::concurrent_burst_has_exactly_one_enter_and_leave_per_round ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 1034 filtered out; finished in 0.53s
+
+== public integration tests ==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/trigger_dispatch.rs (/home/dev/feedback/uid76661/target/debug/build/bevy_ecs/132ddefbd47425ae/out/trigger_dispatch-132ddefbd47425ae)
+
+running 4 tests
+test registration_lifecycle_cap_and_forged_sources_are_safe_and_observable ... ok
+test bevy_resource_wrapper_uses_entity_sources ... ok
+test required_trigger_scenarios_keep_counts_consistent ... ok
+test concurrent_bursts_deliver_each_edge_once ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+== quest example ==
+   Compiling bevy_ecs v0.20.0-dev (/home/dev/feedback/uid76661/crates/bevy_ecs)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running `/home/dev/feedback/uid76661/target/debug/examples/trigger_dispatch_quest`
+kill-zone enter accepted; quest progress 1/5
+kill-zone enter accepted; quest progress 2/5
+kill-zone enter accepted; quest progress 3/5
+kill-zone enter accepted; quest progress 4/5
+kill-zone enter accepted; quest progress 5/5
+Quest complete: kill 5 targets
+final quest count: 5/5 (duplicate reports coalesced)
+== performance example compile ==
+    Checking bevy_ecs v0.20.0-dev (/home/dev/feedback/uid76661/crates/bevy_ecs)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.77s
+All trigger-dispatch checks passed.

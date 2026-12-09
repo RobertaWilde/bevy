@@ -1,0 +1,10 @@
+    Finished `release` profile [optimized] target(s) in 0.12s
+     Running tests/trigger_dispatch.rs (target/release/build/bevy_ecs/b41560eb6eee7113/out/trigger_dispatch-b41560eb6eee7113)
+
+running 3 tests
+test registration_lifecycle_cap_and_forged_sources_are_safe_and_observable ... ok
+test required_trigger_scenarios_keep_counts_consistent ... ok
+test concurrent_bursts_deliver_each_edge_once ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
