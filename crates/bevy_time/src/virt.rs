@@ -74,6 +74,8 @@ use crate::{real::Real, time::Time};
 #[cfg_attr(feature = "bevy_reflect", derive(Reflect), reflect(Clone))]
 pub struct Virtual {
     max_delta: Duration,
+    manual_paused: bool,
+    paused_by_arbiter: bool,
     paused: bool,
     relative_speed: f64,
     effective_speed: f64,
@@ -209,27 +211,71 @@ impl Time<Virtual> {
     }
 
     /// Stops the clock if it is running, otherwise resumes the clock.
+    ///
+    /// This toggles the manual pause state. If another subsystem has
+    /// registered a pause with [`PauseState`](crate::PauseState), the clock
+    /// remains paused until both the manual pause is cleared and that request
+    /// is released.
     #[inline]
     pub fn toggle(&mut self) {
-        self.context_mut().paused.toggle();
+        let context = self.context_mut();
+        context.manual_paused.toggle();
+        context.paused = context.manual_paused || context.paused_by_arbiter;
     }
 
     /// Stops the clock, preventing it from advancing until resumed.
+    ///
+    /// This sets the manual pause state. Pauses registered through
+    /// [`PauseState`](crate::PauseState) are independent and keep the clock
+    /// stopped even if this manual pause is cleared.
     #[inline]
     pub fn pause(&mut self) {
-        self.context_mut().paused = true;
+        let context = self.context_mut();
+        context.manual_paused = true;
+        context.paused = true;
     }
 
     /// Resumes the clock.
+    ///
+    /// This clears the manual pause state. The clock remains paused while any
+    /// [`PauseState`](crate::PauseState) guard is alive.
     #[inline]
     pub fn unpause(&mut self) {
-        self.context_mut().paused = false;
+        let context = self.context_mut();
+        context.manual_paused = false;
+        context.paused = context.paused_by_arbiter;
     }
 
     /// Returns `true` if the clock is currently paused.
+    ///
+    /// This includes both the manual pause state and any pauses registered
+    /// through [`PauseState`](crate::PauseState).
     #[inline]
     pub fn is_paused(&self) -> bool {
         self.context().paused
+    }
+
+    /// Returns `true` if the manual pause state is set.
+    ///
+    /// This does not include pauses registered through
+    /// [`PauseState`](crate::PauseState). Prefer [`Self::is_paused`] for
+    /// gameplay decisions.
+    #[inline]
+    pub fn is_manually_paused(&self) -> bool {
+        self.context().manual_paused
+    }
+
+    /// Sets whether the shared pause arbiter currently requires the clock to
+    /// be paused.
+    ///
+    /// [`TimePlugin`](crate::TimePlugin) calls this every frame based on the
+    /// [`PauseState`](crate::PauseState) resource. Calling it directly is only
+    /// needed when driving a virtual clock without the plugin.
+    #[inline]
+    pub fn set_arbiter_paused(&mut self, paused: bool) {
+        let context = self.context_mut();
+        context.paused_by_arbiter = paused;
+        context.paused = context.manual_paused || paused;
     }
 
     /// Returns `true` if the clock was paused at the start of this update.
@@ -271,6 +317,8 @@ impl Default for Virtual {
     fn default() -> Self {
         Self {
             max_delta: Time::<Virtual>::DEFAULT_MAX_DELTA,
+            manual_paused: false,
+            paused_by_arbiter: false,
             paused: false,
             relative_speed: 1.0,
             effective_speed: 1.0,

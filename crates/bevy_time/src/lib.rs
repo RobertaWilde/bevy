@@ -17,6 +17,7 @@ pub mod common_conditions;
 mod delayed_commands;
 mod fixed;
 mod moment;
+pub mod pause;
 mod real;
 mod stopwatch;
 mod time;
@@ -26,6 +27,7 @@ mod virt;
 pub use delayed_commands::*;
 pub use fixed::*;
 pub use moment::*;
+pub use pause::*;
 pub use real::*;
 pub use stopwatch::*;
 pub use time::*;
@@ -37,7 +39,11 @@ pub use virt::*;
 /// This includes the most common types in this crate, re-exported for your convenience.
 pub mod prelude {
     #[doc(hidden)]
-    pub use crate::{DelayedCommandsExt, Fixed, Real, Time, Timer, TimerMode, Virtual};
+    pub use crate::{
+        DelayedCommandsExt, Fixed, PauseError, PauseGuard, PauseHandle, PauseId, PauseRegistry,
+        PauseRequest, PauseState, PauseStateSnapshot, PauseToken, Real, Time, Timer, TimerMode,
+        Virtual,
+    };
 }
 
 use bevy_app::{prelude::*, OnAppExitSystems, RunFixedMainLoop};
@@ -69,6 +75,7 @@ impl Plugin for TimePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Time>()
             .init_resource::<Time<Real>>()
+            .init_resource::<PauseState>()
             .init_resource::<Time<Virtual>>()
             .init_resource::<Time<Fixed>>()
             .init_resource::<TimeUpdateStrategy>();
@@ -156,6 +163,7 @@ pub fn time_system(
     mut virtual_time: ResMut<Time<Virtual>>,
     fixed_time: Res<Time<Fixed>>,
     mut time: ResMut<Time>,
+    pause_state: Option<Res<PauseState>>,
     update_strategy: Res<TimeUpdateStrategy>,
     #[cfg(feature = "std")] time_recv: Option<Res<TimeReceiver>>,
     #[cfg(feature = "std")] mut has_received_time: Local<bool>,
@@ -191,13 +199,21 @@ pub fn time_system(
         }
     }
 
+    if let Some(pause_state) = pause_state {
+        virtual_time.set_arbiter_paused(pause_state.is_paused());
+    } else {
+        virtual_time.set_arbiter_paused(false);
+    }
+
     update_virtual_time(&mut time, &mut virtual_time, &real_time);
 }
 
 #[cfg(test)]
 #[expect(clippy::print_stdout, reason = "Allowed in tests.")]
 mod tests {
-    use crate::{Fixed, Time, TimePlugin, TimeUpdateStrategy, Virtual};
+    use crate::{
+        Fixed, PauseState, Time, TimePlugin, TimeUpdateStrategy, Timer, TimerMode, Virtual,
+    };
     use bevy_app::{App, FixedUpdate, Startup, Update};
     use bevy_ecs::{
         message::{
@@ -419,5 +435,133 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[derive(Debug, Default, Resource)]
+    struct MovingEntity {
+        x: f32,
+    }
+
+    #[derive(Debug, Resource)]
+    struct Cooldown(Timer);
+
+    fn advance_gameplay(
+        mut moving: ResMut<MovingEntity>,
+        mut cooldown: ResMut<Cooldown>,
+        time: Res<Time>,
+    ) {
+        moving.x += 10.0 * time.delta_secs();
+        cooldown.0.tick(time.delta());
+    }
+
+    fn pause_test_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(TimePlugin)
+            .init_resource::<MovingEntity>()
+            .insert_resource(Cooldown(Timer::from_seconds(10.0, TimerMode::Once)))
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                10,
+            )))
+            .add_systems(Update, advance_gameplay);
+        app
+    }
+
+    fn gameplay_state(app: &App) -> (f32, Duration) {
+        (
+            app.world().resource::<MovingEntity>().x,
+            app.world().resource::<Cooldown>().0.elapsed(),
+        )
+    }
+
+    #[test]
+    fn pause_state_stops_movement_and_timers_without_resume_jump() {
+        let mut app = pause_test_app();
+        app.update();
+        let (x_before, elapsed_before) = gameplay_state(&app);
+        let pause = app.world().resource::<PauseState>().clone();
+        let guard = pause.register().expect("pause registry should have space");
+
+        for _ in 0..100 {
+            app.update();
+            let (x, elapsed) = gameplay_state(&app);
+            assert_eq!(x, x_before, "movement advanced while paused");
+            assert_eq!(elapsed, elapsed_before, "timer advanced while paused");
+            assert_eq!(
+                app.world().resource::<Time<Virtual>>().delta(),
+                Duration::ZERO
+            );
+        }
+
+        drop(guard);
+        app.update();
+        let (x_after, elapsed_after) = gameplay_state(&app);
+        assert_eq!(
+            app.world().resource::<Time<Virtual>>().delta(),
+            Duration::from_millis(10),
+            "resume accumulated paused time into one frame"
+        );
+        assert!(
+            (x_after - (x_before + 0.1)).abs() < 1e-5,
+            "unexpected movement after resume: {x_before} -> {x_after}"
+        );
+        assert_eq!(elapsed_after, elapsed_before + Duration::from_millis(10));
+    }
+
+    #[test]
+    fn one_thousand_pause_resume_cycles_do_not_jump_time() {
+        let mut app = pause_test_app();
+        app.update();
+        let (mut x, mut elapsed) = gameplay_state(&app);
+        let pause = app.world().resource::<PauseState>().clone();
+
+        for _ in 0..1000 {
+            let guard = pause.register().expect("pause registry should have space");
+            app.update();
+            let (paused_x, paused_elapsed) = gameplay_state(&app);
+            assert_eq!(paused_x, x);
+            assert_eq!(paused_elapsed, elapsed);
+            assert_eq!(
+                app.world().resource::<Time<Virtual>>().delta(),
+                Duration::ZERO
+            );
+
+            drop(guard);
+            app.update();
+            let (next_x, next_elapsed) = gameplay_state(&app);
+            assert_eq!(
+                app.world().resource::<Time<Virtual>>().delta(),
+                Duration::from_millis(10)
+            );
+            assert!((next_x - (x + 0.1)).abs() < 1e-5);
+            assert_eq!(next_elapsed, elapsed + Duration::from_millis(10));
+            x = next_x;
+            elapsed = next_elapsed;
+        }
+    }
+
+    #[test]
+    fn manual_pause_state_and_manual_virtual_pause_are_both_honored() {
+        let mut app = pause_test_app();
+        app.update();
+        let (x_before, elapsed_before) = gameplay_state(&app);
+        let pause = app.world().resource::<PauseState>().clone();
+        pause.pause();
+        app.update();
+        let (x, elapsed) = gameplay_state(&app);
+        assert_eq!(x, x_before);
+        assert_eq!(elapsed, elapsed_before);
+        pause.resume();
+
+        app.world_mut().resource_mut::<Time<Virtual>>().pause();
+        app.update();
+        let (x, elapsed) = gameplay_state(&app);
+        assert_eq!(x, x_before);
+        assert_eq!(elapsed, elapsed_before);
+        app.world_mut().resource_mut::<Time<Virtual>>().unpause();
+
+        app.update();
+        let (x, elapsed) = gameplay_state(&app);
+        assert!((x - (x_before + 0.1)).abs() < 1e-5);
+        assert_eq!(elapsed, elapsed_before + Duration::from_millis(10));
     }
 }

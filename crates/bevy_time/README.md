@@ -7,3 +7,26 @@
 [![Discord](https://img.shields.io/discord/691052431525675048.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/bevy)
 
 The built-in timekeeping plugin for the Bevy game engine.
+
+## Pausing gameplay
+
+`PauseState` arbitrates pause requests from multiple subsystems. Register a
+`PauseGuard` while a subsystem needs the game paused, and drop it when that
+subsystem is done. `TimePlugin` feeds the combined state into `Time<Virtual>`,
+so movement, gameplay timers, and fixed updates all stop together:
+
+```rust
+use bevy_time::PauseState;
+
+let pause = PauseState::default();
+let pause_menu = pause.register().expect("pause registry is not full");
+assert!(pause.is_paused());
+
+// The pause menu is closed.
+drop(pause_menu);
+assert!(!pause.is_paused());
+```
+
+The registry is bounded, reuses slots, and rejects forged or stale request
+identifiers instead of panicking. Queries are lock-free atomic loads, so they
+can be used by many systems in parallel.

@@ -1,4 +1,4 @@
-use crate::{Real, Time, Timer, TimerMode, Virtual};
+use crate::{PauseState, Real, Time, Timer, TimerMode, Virtual};
 use bevy_ecs::system::Res;
 use core::time::Duration;
 
@@ -233,6 +233,17 @@ pub fn repeating_after_real_delay(
 /// ```
 pub fn paused(time: Res<Time<Virtual>>) -> bool {
     time.is_paused()
+}
+
+/// Run condition that is active when [`PauseState`] has an active pause
+/// request.
+///
+/// This is equivalent to [`paused`] when [`TimePlugin`](crate::TimePlugin) is
+/// installed, because the plugin feeds the arbitration state into
+/// [`Time<Virtual>`]. Use this directly when only [`PauseState`] is available
+/// or when the extra [`Time<Virtual>`] resource access is unnecessary.
+pub fn pause_state_paused(pause: Res<PauseState>) -> bool {
+    pause.is_paused()
 }
 
 #[cfg(test)]
