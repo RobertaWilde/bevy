@@ -21,6 +21,7 @@ pub mod widget;
 pub mod gradients;
 #[cfg(feature = "bevy_picking")]
 pub mod picking_backend;
+pub mod screen_space_layout;
 pub mod ui_transform;
 
 use bevy_derive::{Deref, DerefMut};
@@ -44,6 +45,7 @@ pub use interaction_states::{
 };
 pub use layout::*;
 pub use measurement::*;
+pub use screen_space_layout::*;
 pub use scroll_into_view::{ScrollIntoView, ScrollIntoViewContainer};
 pub use ui_node::*;
 pub use ui_transform::*;
@@ -65,6 +67,7 @@ pub mod prelude {
         crate::{
             geometry::*,
             gradients::*,
+            screen_space_layout::*,
             ui_node::*,
             ui_transform::*,
             val::*,
@@ -198,6 +201,7 @@ impl Plugin for UiPlugin {
                     sync_taffy_styles_with_nodes,
                     mark_dirty_ui_trees,
                     ui_layout_system.ambiguous_with(bevy_sprite::update_text2d_layout),
+                    update_screen_space_layout,
                     update_computed_nodes,
                     update_border_radius,
                 )

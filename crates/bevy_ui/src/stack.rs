@@ -1,6 +1,6 @@
 //! This module contains the systems that update the stored UI nodes stack
 
-use crate::{GhostNode, GlobalZIndex, ZIndex};
+use crate::{GhostNode, GlobalZIndex, UiRoots, ZIndex};
 use bevy_ecs::{entity::EntityHashSet, prelude::*};
 use bevy_platform::collections::HashMap;
 use bevy_reflect::std_traits::ReflectDefault;
@@ -93,6 +93,7 @@ pub fn ui_stack_system(
     mut zindex_removals: RemovedComponents<ZIndex>,
     mut global_zindex_removals: RemovedComponents<GlobalZIndex>,
     mut ui_stack: ResMut<UiStack>,
+    ui_roots: Option<Res<UiRoots>>,
     ui_root_nodes: Query<Entity, (With<ComputedStackIndex>, Without<ChildOf>)>,
     ui_children: Query<
         (
@@ -117,7 +118,10 @@ pub fn ui_stack_system(
     removed_global_zindices.clear();
     removed_global_zindices.extend(global_zindex_removals.read());
 
-    for root_entity in ui_root_nodes.iter() {
+    for root_entity in ui_root_nodes
+        .iter()
+        .chain(ui_roots.iter().flat_map(|roots| roots.screen_space_roots()))
+    {
         let Ok((children, is_ghost, global_zindex, zindex, _)) = ui_children.get(root_entity)
         else {
             continue;

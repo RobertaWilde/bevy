@@ -10,11 +10,14 @@ use crate::{
     update::propagate_ui_target_cameras, ContentSize,
 };
 use bevy_app::{App, HierarchyPropagatePlugin, PostUpdate, PropagateSet, TaskPoolPlugin};
-use bevy_camera::{Camera, Camera2d, ComputedCameraValues, RenderTargetInfo, Viewport};
+use bevy_camera::{
+    Camera, Camera2d, ComputedCameraValues, PerspectiveProjection, RenderTargetInfo, Viewport,
+};
 use bevy_ecs::entity::EntityHashSet;
 use bevy_ecs::{prelude::*, system::RunSystemOnce};
-use bevy_math::{BVec2, Rect, UVec2, Vec2};
+use bevy_math::{BVec2, Rect, UVec2, Vec2, Vec3};
 use bevy_text::TextFont;
+use bevy_transform::prelude::GlobalTransform;
 use bevy_utils::prelude::default;
 
 const TARGET_WIDTH: u32 = 1000;
@@ -49,6 +52,7 @@ fn setup_ui_test_app() -> App {
             sync_taffy_styles_with_nodes,
             mark_dirty_ui_trees,
             ui_layout_system,
+            update_screen_space_layout,
             update_computed_nodes,
             update_border_radius,
             update_clipping_system,
@@ -89,6 +93,100 @@ fn setup_ui_test_app() -> App {
     ));
 
     app
+}
+
+#[test]
+fn screen_space_layout_positions_node_and_descendants_from_projected_anchor() {
+    let mut app = setup_ui_test_app();
+    let viewport = UVec2::new(TARGET_WIDTH, TARGET_HEIGHT);
+    let projection = PerspectiveProjection {
+        fov: 45.0_f32.to_radians(),
+        aspect_ratio: TARGET_WIDTH as f32 / TARGET_HEIGHT as f32,
+        ..Default::default()
+    };
+    let camera = app
+        .world_mut()
+        .spawn((
+            Camera {
+                order: 1,
+                viewport: Some(Viewport {
+                    physical_size: viewport,
+                    ..default()
+                }),
+                computed: ComputedCameraValues {
+                    clip_from_view: bevy_camera::CameraProjection::get_clip_from_view(&projection),
+                    target_info: Some(RenderTargetInfo {
+                        physical_size: viewport,
+                        scale_factor: 1.0,
+                    }),
+                    ..default()
+                },
+                ..default()
+            },
+            GlobalTransform::from_translation(Vec3::new(0.0, 0.0, 10.0)),
+        ))
+        .id();
+
+    let root = app
+        .world_mut()
+        .spawn((
+            Node {
+                width: Val::Px(200.0),
+                height: Val::Px(40.0),
+                ..default()
+            },
+            ScreenSpaceLayout::at_world_position(Vec3::ZERO),
+            UiTargetCamera(camera),
+        ))
+        .id();
+    let child = app
+        .world_mut()
+        .spawn(Node {
+            width: Val::Px(20.0),
+            height: Val::Px(10.0),
+            ..default()
+        })
+        .id();
+    app.world_mut().entity_mut(root).add_child(child);
+
+    app.update();
+
+    let root_transform = *app.world().get::<UiGlobalTransform>(root).unwrap();
+    let child_transform = *app.world().get::<UiGlobalTransform>(child).unwrap();
+    let computed = *app.world().get::<ComputedScreenSpaceLayout>(root).unwrap();
+
+    assert_eq!(computed.state, ScreenSpaceLayoutState::Valid);
+    assert!(root_transform.translation.abs_diff_eq(
+        Vec2::new(TARGET_WIDTH as f32 * 0.5, TARGET_HEIGHT as f32 * 0.5),
+        0.5
+    ));
+    assert!(computed
+        .translation
+        .abs_diff_eq(root_transform.translation, 0.5));
+    assert!(child_transform.translation.x < root_transform.translation.x);
+    assert!(child_transform.translation.y < root_transform.translation.y);
+
+    app.update();
+    let root_transform_again = *app.world().get::<UiGlobalTransform>(root).unwrap();
+    let child_transform_again = *app.world().get::<UiGlobalTransform>(child).unwrap();
+    assert_eq!(root_transform_again, root_transform);
+    assert_eq!(child_transform_again, child_transform);
+
+    // Moving the camera must refresh the screen-space node immediately, even
+    // though no layout input changed.
+    *app.world_mut().get_mut::<GlobalTransform>(camera).unwrap() =
+        GlobalTransform::from_translation(Vec3::new(4.0, 0.0, 10.0));
+    app.update();
+    let root_transform_moved = *app.world().get::<UiGlobalTransform>(root).unwrap();
+    let child_transform_moved = *app.world().get::<UiGlobalTransform>(child).unwrap();
+    assert_ne!(root_transform_moved, root_transform);
+    assert_ne!(child_transform_moved, child_transform);
+    assert!(
+        (child_transform_moved.translation - root_transform_moved.translation).abs_diff_eq(
+            child_transform.translation - root_transform.translation,
+            0.5
+        )
+    );
 }
 
 #[test]

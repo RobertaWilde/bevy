@@ -1,5 +1,6 @@
 use crate::{
     layout_tree::compute_layout,
+    screen_space_layout::ComputedScreenSpaceLayout,
     ui_transform::{UiGlobalTransform, UiTransform},
     ComputedNode, ComputedUiRenderTargetInfo, ContentSize, Display, FixedNode, GhostNode,
     IgnoreScroll, LayoutConfig, Node, Outline, OverflowAxis, OverrideClip, ScrollPosition,
@@ -57,6 +58,8 @@ pub struct UiRoots {
     root_ghosts: Vec<Entity>,
     /// All valid fixed nodes (parented, non-ghost, all ancestors are UI nodes).
     fixed_nodes: Vec<Entity>,
+    /// Screen-space layout roots whose ancestors are not all UI nodes.
+    screen_space_roots: Vec<Entity>,
 }
 
 impl UiRoots {
@@ -68,6 +71,7 @@ impl UiRoots {
             .iter()
             .chain(self.roots_under_ghosts.iter())
             .chain(self.fixed_nodes.iter())
+            .chain(self.screen_space_roots.iter())
             .copied()
     }
 
@@ -78,7 +82,13 @@ impl UiRoots {
         self.parentless
             .iter()
             .chain(self.fixed_nodes.iter())
+            .chain(self.screen_space_roots.iter())
             .copied()
+    }
+
+    /// Returns screen-space layout roots that are parented to non-UI entities.
+    pub(crate) fn screen_space_roots(&self) -> impl Iterator<Item = Entity> + '_ {
+        self.screen_space_roots.iter().copied()
     }
 }
 
@@ -89,6 +99,7 @@ impl UiRoots {
         self.roots_under_ghosts.clear();
         self.root_ghosts.clear();
         self.fixed_nodes.clear();
+        self.screen_space_roots.clear();
     }
 }
 
@@ -118,6 +129,7 @@ pub fn update_ui_roots(
     all_roots_query: Query<Entity, (With<Node>, Without<ChildOf>)>,
     roots_query: Query<Entity, (With<Node>, Without<ChildOf>, Without<GhostNode>)>,
     fixed_nodes_query: Query<(Entity, &ChildOf), (With<FixedNode>, Without<GhostNode>)>,
+    screen_space_layout_query: Query<(), With<crate::ScreenSpaceLayout>>,
     fixed_nodes_ancestor_query: Query<Option<&ChildOf>, With<Node>>,
     ghost_roots_query: Query<(Entity, Option<&Children>), (With<GhostNode>, Without<ChildOf>)>,
     flattening_query: Query<(Entity, Has<GhostNode>, Option<&Children>), With<Node>>,
@@ -159,6 +171,12 @@ pub fn update_ui_roots(
 
         if is_valid_fixed_node {
             ui_roots.fixed_nodes.push(entity);
+        } else if screen_space_layout_query.contains(entity) {
+            // Screen-space layout roots are allowed to be parented to non-UI
+            // entities such as game objects. Their UI layout still starts at
+            // this node, so treat them as roots even though the `FixedNode`
+            // ancestor validation above fails.
+            ui_roots.screen_space_roots.push(entity);
         }
     }
 }
@@ -469,6 +487,7 @@ pub fn update_computed_nodes(
         Option<&IgnoreScroll>,
         Has<FixedNode>,
         Has<GhostNode>,
+        Option<Ref<ComputedScreenSpaceLayout>>,
         Ref<UiTreeDirty>,
         Option<&Children>,
     )>,
@@ -516,6 +535,7 @@ fn update_uinode_geometry_recursive(
         Option<&IgnoreScroll>,
         Has<FixedNode>,
         Has<GhostNode>,
+        Option<Ref<ComputedScreenSpaceLayout>>,
         Ref<UiTreeDirty>,
         Option<&Children>,
     )>,
@@ -539,6 +559,7 @@ fn update_uinode_geometry_recursive(
         maybe_scroll_sticky,
         is_fixed_node,
         is_ghost_node,
+        maybe_screen_space_layout,
         tree_changed,
         maybe_children,
     )) = computed_nodes_query.get_mut(entity)
@@ -549,11 +570,16 @@ fn update_uinode_geometry_recursive(
             return;
         }
 
+        let screen_space_layout_changed = maybe_screen_space_layout
+            .as_ref()
+            .is_some_and(Ref::is_changed);
+
         if !is_ghost_node
             && !force_update
             && !tree_changed.is_changed()
             && !computed_layout.layout_dirty()
             && !computed_layout.subtree_dirty()
+            && !screen_space_layout_changed
         {
             return;
         }
@@ -680,8 +706,20 @@ fn update_uinode_geometry_recursive(
 
         // Compute the node's new global transform
         let mut local_transform = transform.compute_affine(&context, layout_size);
-        local_transform.translation += local_center;
-        inherited_transform *= local_transform;
+        if let Some(screen_space_layout) = maybe_screen_space_layout
+            && screen_space_layout.has_position()
+        {
+            // Screen-space layout roots are positioned absolutely from their
+            // projected anchor. They do not inherit their parent's layout
+            // position, transform, rotation or scroll offset. Their own
+            // `UiTransform` still contributes a screen-space offset, rotation
+            // and scale.
+            local_transform.translation += screen_space_layout.translation;
+            inherited_transform = local_transform;
+        } else {
+            local_transform.translation += local_center;
+            inherited_transform *= local_transform;
+        }
 
         if inherited_transform != **global_transform {
             *global_transform = inherited_transform.into();
@@ -760,8 +798,10 @@ fn update_uinode_geometry_recursive(
             child_stack.extend(children);
             let end = child_stack.len();
 
-            let inherited_force_update =
-                force_update || computed_layout.layout_dirty() || computed_layout.self_dirty();
+            let inherited_force_update = force_update
+                || computed_layout.layout_dirty()
+                || computed_layout.self_dirty()
+                || screen_space_layout_changed;
             for child_index in start..end {
                 update_uinode_geometry_recursive(
                     root,

@@ -2,7 +2,7 @@
 
 use crate::{
     ComputedUiRenderTargetInfo, ComputedUiTargetCamera, DefaultUiCamera, Node, UiScale,
-    UiTargetCamera,
+    ScreenSpaceLayout, UiTargetCamera,
 };
 
 use bevy_app::Propagate;
@@ -27,8 +27,9 @@ pub fn propagate_ui_target_cameras(
             Option<&Propagate<ComputedUiTargetCamera>>,
             Option<&Propagate<ComputedUiRenderTargetInfo>>,
         ),
-        (With<Node>, Without<ChildOf>),
+        (With<Node>, Or<(Without<ChildOf>, With<ScreenSpaceLayout>)>),
     >,
+    screen_space_nodes: Query<(), With<ScreenSpaceLayout>>,
     parents_query: Query<(), With<ChildOf>>,
     propagate_query: Query<
         Entity,
@@ -41,7 +42,7 @@ pub fn propagate_ui_target_cameras(
     let default_camera_entity = default_ui_camera.get();
 
     for entity in propagate_query.iter() {
-        if parents_query.contains(entity) {
+        if parents_query.contains(entity) && !screen_space_nodes.contains(entity) {
             commands.entity(entity).remove::<(
                 Propagate<ComputedUiTargetCamera>,
                 Propagate<ComputedUiRenderTargetInfo>,
