@@ -1,0 +1,33 @@
+[package]
+name = "bevy_device_capability"
+version = "0.20.0-dev"
+edition = "2024"
+description = "Resilient device capability detection and quality-tier classification for the Bevy startup flow"
+homepage = "https://bevy.org"
+repository = "https://github.com/bevyengine/bevy"
+license = "MIT OR Apache-2.0"
+keywords = ["bevy", "device", "gpu", "hardware", "quality"]
+categories = ["game-engines", "graphics"]
+rust-version = "1.100.0"
+
+[features]
+default = []
+
+## Integrates the detector with the Bevy startup flow as a resource-backed `Plugin`.
+bevy = ["dep:bevy_app", "dep:bevy_ecs", "dep:bevy_log"]
+
+[dependencies]
+bevy_app = { path = "../bevy_app", version = "0.20.0-dev", optional = true }
+bevy_ecs = { path = "../bevy_ecs", version = "0.20.0-dev", optional = true }
+bevy_log = { path = "../bevy_log", version = "0.20.0-dev", optional = true }
+
+[lints]
+workspace = true
+
+[[example]]
+name = "startup_detect"
+path = "examples/startup_detect.rs"
+
+[[example]]
+name = "perf_compare"
+path = "examples/perf_compare.rs"
