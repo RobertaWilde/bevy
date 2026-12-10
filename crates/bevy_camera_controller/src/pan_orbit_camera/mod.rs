@@ -178,7 +178,9 @@ pub mod extensions;
 /// Common imports.
 pub mod prelude {
     pub use crate::{
-        pan_orbit_camera::controller::{component::*, transform_utils::*, *},
+        pan_orbit_camera::controller::{
+            component::*, pose::HighPrecisionCameraPose, transform_utils::*, *,
+        },
         pan_orbit_camera::DefaultPanOrbitCameraPlugins,
     };
 }

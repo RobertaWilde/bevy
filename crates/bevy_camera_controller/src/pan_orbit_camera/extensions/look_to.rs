@@ -98,18 +98,19 @@ impl LookToTrigger {
         mut state: ResMut<LookTo>,
         mut camera_set: ParamSet<(
             Query<&mut PanOrbitCamera, Without<IsResource>>,
-            Query<&Transform, (With<PanOrbitCamera>, Without<IsResource>)>,
+            Query<
+                (&Transform, Option<&HighPrecisionCameraPose>),
+                (With<PanOrbitCamera>, Without<IsResource>),
+            >,
         )>,
         mut redraw: MessageWriter<RequestRedraw>,
     ) {
         for event in events.read() {
             let camera_refs = camera_set.p1();
-            let Ok(cam_transform) = camera_refs.get(event.camera) else {
+            let Ok((cam_transform, pose)) = camera_refs.get(event.camera) else {
                 continue;
             };
-            let Some((_, camera_rotation)) = read_transform(cam_transform) else {
-                continue;
-            };
+            let (_, camera_rotation) = read_transform(cam_transform, pose);
             let mut cameras = camera_set.p0();
             let Ok(mut controller) = cameras.get_mut(event.camera) else {
                 continue;
@@ -178,8 +179,8 @@ impl LookTo {
         mut state: ResMut<Self>,
         mut camera_set: ParamSet<(
             Query<&mut PanOrbitCamera>,
-            Query<&Transform, With<PanOrbitCamera>>,
-            Query<&mut Transform, With<PanOrbitCamera>>,
+            Query<(&Transform, Option<&HighPrecisionCameraPose>), With<PanOrbitCamera>>,
+            Query<(&mut Transform, Option<&mut HighPrecisionCameraPose>), With<PanOrbitCamera>>,
         )>,
         mut redraw: MessageWriter<RequestRedraw>,
         time: Res<Time<Real>>,
@@ -198,13 +199,10 @@ impl LookTo {
         {
             animation_timer.tick(time.delta());
             let camera_refs = camera_set.p1();
-            let Ok(cam_transform) = camera_refs.get(*camera) else {
+            let Ok((cam_transform, pose)) = camera_refs.get(*camera) else {
                 continue;
             };
-            let Some((mut camera_translation, mut camera_rotation)) = read_transform(cam_transform)
-            else {
-                continue;
-            };
+            let (mut camera_translation, mut camera_rotation) = read_transform(cam_transform, pose);
             let mut cameras = camera_set.p0();
             let Ok(controller) = cameras.get_mut(*camera) else {
                 animation_timer.finish();
@@ -237,16 +235,31 @@ impl LookTo {
                 anchor_world,
                 rot_delta,
             );
-            let (_, delta_rotation, delta_translation) = {
-                let original =
-                    DAffine3::from_rotation_translation(original_rotation, original_translation);
-                let new = DAffine3::from_rotation_translation(camera_rotation, camera_translation);
-                (original.inverse() * new).to_scale_rotation_translation()
-            };
 
             let mut camera_muts = camera_set.p2();
-            let mut camera_mut = camera_muts.get_mut(*camera).unwrap();
-            apply_delta(&mut camera_mut, delta_translation, delta_rotation);
+            let (mut camera_mut, camera_pose) = camera_muts.get_mut(*camera).unwrap();
+            match camera_pose {
+                Some(mut camera_pose) => apply_pose(
+                    &mut camera_mut,
+                    Some(&mut camera_pose),
+                    camera_translation,
+                    camera_rotation,
+                ),
+                None => {
+                    let (_, delta_rotation, delta_translation) = {
+                        let original = DAffine3::from_rotation_translation(
+                            original_rotation,
+                            original_translation,
+                        );
+                        let new = DAffine3::from_rotation_translation(
+                            camera_rotation,
+                            camera_translation,
+                        );
+                        (original.inverse() * new).to_scale_rotation_translation()
+                    };
+                    apply_delta(&mut camera_mut, delta_translation, delta_rotation);
+                }
+            }
             redraw.write(RequestRedraw);
         }
         state.map.retain(|_, v| !v.animation_timer.is_finished());

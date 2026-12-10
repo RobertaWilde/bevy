@@ -94,7 +94,7 @@ impl Default for OrthographicSettings {
 pub fn update_orthographic(
     mut camera_set: ParamSet<(
         Query<(Entity, &mut PanOrbitCamera, Mut<Projection>)>,
-        Query<&mut Transform, With<PanOrbitCamera>>,
+        Query<(&mut Transform, Option<&mut HighPrecisionCameraPose>), With<PanOrbitCamera>>,
     )>,
 ) {
     camera_set
@@ -136,8 +136,22 @@ pub fn update_orthographic(
         .collect::<Vec<_>>()
         .iter()
         .for_each(|(entity, delta_translation)| {
-            if let Ok(mut cam_transform) = camera_set.p1().get_mut(*entity) {
-                apply_delta(&mut cam_transform, *delta_translation, DQuat::IDENTITY);
+            if let Ok((mut cam_transform, pose)) = camera_set.p1().get_mut(*entity) {
+                match pose {
+                    Some(mut pose) => {
+                        let next_translation = pose.translation + *delta_translation;
+                        let next_rotation = pose.rotation;
+                        apply_pose(
+                            &mut cam_transform,
+                            Some(&mut pose),
+                            next_translation,
+                            next_rotation,
+                        );
+                    }
+                    None => {
+                        apply_delta(&mut cam_transform, *delta_translation, DQuat::IDENTITY);
+                    }
+                }
             }
         });
 }

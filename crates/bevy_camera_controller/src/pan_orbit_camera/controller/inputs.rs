@@ -133,6 +133,22 @@ impl MotionInputs {
         }
     }
 
+    /// Get a mutable reference to the queue of screen-space pan/orbit inputs.
+    ///
+    /// Returns `None` for the zoom-only motion state, which has no
+    /// screen-space motion attached.
+    pub fn screenspace_inputs_mut(&mut self) -> Option<&mut InputQueue<Vec2>> {
+        match self {
+            MotionInputs::OrbitZoom {
+                screenspace_inputs, ..
+            }
+            | MotionInputs::PanZoom {
+                screenspace_inputs, ..
+            } => Some(screenspace_inputs),
+            MotionInputs::Zoom { .. } => None,
+        }
+    }
+
     /// Approximate smoothed  absolute value of the zoom velocity over the last `window`.
     pub fn zoom_velocity_abs(&self, window: Duration) -> f64 {
         let zoom_inputs = match self {

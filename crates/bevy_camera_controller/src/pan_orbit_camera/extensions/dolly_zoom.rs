@@ -17,8 +17,8 @@ use bevy_transform::components::Transform;
 use bevy_window::RequestRedraw;
 
 use crate::pan_orbit_camera::{
-    controller::transform_utils::apply_delta,
-    prelude::{motion::CurrentMotion, EnabledMotion, PanOrbitCamera},
+    controller::transform_utils::{apply_delta, apply_pose},
+    prelude::{motion::CurrentMotion, EnabledMotion, HighPrecisionCameraPose, PanOrbitCamera},
 };
 
 /// See the [module](self) docs.
@@ -54,7 +54,7 @@ impl DollyZoomTrigger {
         mut state: ResMut<DollyZoom>,
         mut camera_set: ParamSet<(
             Query<(&Camera, Mut<Projection>, &mut PanOrbitCamera)>,
-            Query<&mut Transform, With<PanOrbitCamera>>,
+            Query<(&mut Transform, Option<&mut HighPrecisionCameraPose>), With<PanOrbitCamera>>,
         )>,
         mut redraw: MessageWriter<RequestRedraw>,
     ) {
@@ -136,8 +136,20 @@ impl DollyZoomTrigger {
             };
 
             let mut camera_muts = camera_set.p1();
-            let mut camera_mut = camera_muts.get_mut(event.camera).unwrap();
-            apply_delta(&mut camera_mut, delta_translation, DQuat::IDENTITY);
+            let (mut camera_mut, camera_pose) = camera_muts.get_mut(event.camera).unwrap();
+            match camera_pose {
+                Some(mut camera_pose) => {
+                    let next_translation = camera_pose.translation + delta_translation;
+                    let next_rotation = camera_pose.rotation;
+                    apply_pose(
+                        &mut camera_mut,
+                        Some(&mut camera_pose),
+                        next_translation,
+                        next_rotation,
+                    );
+                }
+                None => apply_delta(&mut camera_mut, delta_translation, DQuat::IDENTITY),
+            }
         }
     }
 }
@@ -178,7 +190,7 @@ impl DollyZoom {
         mut state: ResMut<Self>,
         mut camera_set: ParamSet<(
             Query<(&Camera, Mut<Projection>, &mut PanOrbitCamera)>,
-            Query<&mut Transform, With<PanOrbitCamera>>,
+            Query<(&mut Transform, Option<&mut HighPrecisionCameraPose>), With<PanOrbitCamera>>,
         )>,
         mut redraw: MessageWriter<RequestRedraw>,
         time: Res<Time<Real>>,
@@ -250,8 +262,20 @@ impl DollyZoom {
             redraw.write(RequestRedraw);
 
             let mut camera_muts = camera_set.p1();
-            let mut camera_mut = camera_muts.get_mut(*camera_entity).unwrap();
-            apply_delta(&mut camera_mut, delta_translation, DQuat::IDENTITY);
+            let (mut camera_mut, camera_pose) = camera_muts.get_mut(*camera_entity).unwrap();
+            match camera_pose {
+                Some(mut camera_pose) => {
+                    let next_translation = camera_pose.translation + delta_translation;
+                    let next_rotation = camera_pose.rotation;
+                    apply_pose(
+                        &mut camera_mut,
+                        Some(&mut camera_pose),
+                        next_translation,
+                        next_rotation,
+                    );
+                }
+                None => apply_delta(&mut camera_mut, delta_translation, DQuat::IDENTITY),
+            }
         }
         state.map.retain(|_, v| !v.animation_timer.is_finished());
     }

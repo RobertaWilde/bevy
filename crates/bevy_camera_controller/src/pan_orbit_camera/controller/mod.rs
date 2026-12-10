@@ -7,10 +7,14 @@ pub mod component;
 pub mod inputs;
 pub mod momentum;
 pub mod motion;
+pub mod pose;
 pub mod projections;
 pub mod smoothing;
 pub mod transform_utils;
 pub mod zoom;
+
+#[cfg(test)]
+mod pose_tests;
 
 /// Adds [`PanOrbitCamera`](crate::pan_orbit_camera::prelude::component::PanOrbitCamera) functionality without an input plugin or any extensions. This
 /// requires an input plugin to function! You need to provide your own input plugin. You can see an example for how to connect this at `examples/camera/pan_orbit_camera_custom_input_plugin.rs`

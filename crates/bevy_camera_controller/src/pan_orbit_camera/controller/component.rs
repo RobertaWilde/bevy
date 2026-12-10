@@ -20,6 +20,7 @@ use super::{
     inputs::MotionInputs,
     momentum::{Momentum, Velocity},
     motion::CurrentMotion,
+    pose::HighPrecisionCameraPose,
     projections::{OrthographicSettings, PerspectiveSettings},
     smoothing::{InputQueue, Smoothing},
     zoom::ZoomLimits,
@@ -179,13 +180,6 @@ impl PanOrbitCamera {
     /// Get the position of the anchor in world space.
     pub fn anchor_world_space(&self, camera_transform: &GlobalTransform) -> Option<DVec3> {
         self.anchor_view_space().map(|anchor_view_space| {
-            camera_transform
-                .to_matrix()
-                .as_dmat4()
-                .transform_point3(anchor_view_space)
-        });
-
-        self.anchor_view_space().map(|anchor_view_space| {
             let (_, r, t) = camera_transform.to_scale_rotation_translation();
             r.as_dquat() * anchor_view_space + t.as_dvec3()
         })
@@ -334,47 +328,148 @@ impl PanOrbitCamera {
 
     /// Called once every frame to compute motions and update the transforms of all [`PanOrbitCamera`]s
     pub fn update_camera_positions(
+        mut commands: Commands,
         mut camera_set: ParamSet<(
-            Query<(&Transform, Entity), With<PanOrbitCamera>>,
+            Query<(Entity, Ref<Transform>, Option<&HighPrecisionCameraPose>), With<PanOrbitCamera>>,
             Query<(&mut PanOrbitCamera, &Camera, Mut<Projection>)>,
             Query<&mut Transform, With<PanOrbitCamera>>,
+            Query<&mut HighPrecisionCameraPose, With<PanOrbitCamera>>,
         )>,
         mut event: MessageWriter<RequestRedraw>,
         time: Res<Time<Real>>,
     ) {
-        camera_set
+        // Every controlled camera gets a persistent 64-bit pose. This is the
+        // authoritative state; the `f32` `Transform` is only its projection.
+        let poses_to_insert = camera_set
             .p0()
             .iter()
-            .filter_map(|(transform, entity)| {
-                read_transform(transform).map(|transform| (entity, transform))
+            .filter(|(_, _, pose)| pose.is_none())
+            .map(|(entity, transform, _)| {
+                // The component cannot be present in this query result, so
+                // widening the transform is the correct initial value for the
+                // authoritative pose.
+                (entity, HighPrecisionCameraPose::from_transform(&transform))
             })
-            .collect::<Vec<_>>()
+            .collect::<Vec<_>>();
+        for (entity, initial_pose) in poses_to_insert {
+            commands.entity(entity).insert(initial_pose);
+        }
+
+        struct FrameMotion {
+            entity: Entity,
+            original_translation: DVec3,
+            original_rotation: DQuat,
+            delta_translation: DVec3,
+            delta_rotation: DQuat,
+        }
+
+        // Stage 1: adopt any externally driven `Transform` changes (floating
+        // origin, animation, another controller) into the authoritative 64-bit
+        // pose. This runs for every camera regardless of whether the
+        // controller itself is moving, so a stationary camera teleported by
+        // another system is still tracked correctly.
+        let external_changes = camera_set
+            .p0()
             .iter()
-            .filter_map(|(entity, (original_translation, original_rotation))| {
-                camera_set
-                    .p1()
-                    .get_mut(*entity)
-                    .ok()
-                    .and_then(|(mut camera_controller, camera, projection)| {
-                        let dt = time.delta();
-                        camera_controller.update_transform_and_projection(
-                            camera,
-                            original_translation,
-                            original_rotation,
-                            projection,
-                            &mut event,
-                            dt,
-                        )
-                    })
-                    .map(|transform| (*entity, transform))
+            .filter_map(|(entity, transform, _)| {
+                transform
+                    .is_changed()
+                    .then_some((entity, *transform.into_inner()))
             })
-            .collect::<Vec<_>>()
+            .collect::<Vec<_>>();
+        for (entity, projected_transform) in external_changes {
+            let mut pose_query = camera_set.p3();
+            if let Ok(mut pose) = pose_query.get_mut(entity)
+                && pose.transform_diverged(&projected_transform)
+            {
+                pose.adopt_transform(&projected_transform);
+            }
+        }
+
+        // Stage 2: snapshot the authoritative poses. The 64-bit pose is the
+        // source of truth, so this snapshot is immune to `f32` rounding in the
+        // projected `Transform`.
+        let snapshots = camera_set
+            .p0()
             .iter()
-            .for_each(|(entity, (delta_translation, delta_rotation))| {
-                if let Ok(mut entity_mut) = camera_set.p2().get_mut(*entity) {
-                    apply_delta(&mut entity_mut, *delta_translation, *delta_rotation);
+            .map(|(entity, transform, pose)| {
+                let (original_translation, original_rotation) = read_transform(&transform, pose);
+                FrameMotion {
+                    entity,
+                    original_translation,
+                    original_rotation,
+                    delta_translation: DVec3::ZERO,
+                    delta_rotation: DQuat::IDENTITY,
                 }
-            });
+            })
+            .collect::<Vec<_>>();
+
+        // Stage 3: run the controller's motion math one camera at a time. This
+        // only touches the controller/projection query.
+        let mut frame_motions = Vec::with_capacity(snapshots.len());
+        for mut motion in snapshots {
+            let mut controller_query = camera_set.p1();
+            let Ok((mut camera_controller, camera, projection)) =
+                controller_query.get_mut(motion.entity)
+            else {
+                continue;
+            };
+            let Some((delta_translation, delta_rotation)) = camera_controller
+                .update_transform_and_projection(
+                    camera,
+                    &motion.original_translation,
+                    &motion.original_rotation,
+                    projection,
+                    &mut event,
+                    time.delta(),
+                )
+            else {
+                continue;
+            };
+            motion.delta_translation = delta_translation;
+            motion.delta_rotation = delta_rotation;
+            frame_motions.push(motion);
+        }
+
+        // Stage 4: compose the motion onto the authoritative pose and project
+        // the result back onto the 32-bit `Transform`.
+        for motion in frame_motions {
+            let (base_translation, base_rotation) = match camera_set.p3().get(motion.entity) {
+                Ok(pose) => (pose.translation, pose.rotation),
+                Err(_) => (motion.original_translation, motion.original_rotation),
+            };
+
+            let next_translation = base_translation + motion.delta_translation;
+            let next_rotation = motion.delta_rotation * base_rotation;
+
+            if camera_set.p3().get(motion.entity).is_ok() {
+                {
+                    let mut pose_query = camera_set.p3();
+                    let mut pose = pose_query.get_mut(motion.entity).unwrap();
+                    pose.set_pose(next_translation, next_rotation);
+                }
+                let projected_translation = next_translation.as_vec3();
+                let projected_rotation = next_rotation.as_quat();
+                let projected = {
+                    let mut transform_query = camera_set.p2();
+                    let mut entity_transform = transform_query.get_mut(motion.entity).unwrap();
+                    entity_transform.translation = projected_translation;
+                    entity_transform.rotation = projected_rotation;
+                    *entity_transform
+                };
+                let mut pose_query = camera_set.p3();
+                let mut pose = pose_query.get_mut(motion.entity).unwrap();
+                pose.measure_projection_gap(&projected);
+            } else {
+                let mut transform_query = camera_set.p2();
+                let mut entity_transform = transform_query.get_mut(motion.entity).unwrap();
+                apply_delta(
+                    &mut entity_transform,
+                    motion.delta_translation,
+                    motion.delta_rotation,
+                );
+            }
+        }
     }
 
     /// Update this [`PanOrbitCamera`]'s transform and projection.
