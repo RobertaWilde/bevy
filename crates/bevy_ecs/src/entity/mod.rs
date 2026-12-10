@@ -118,6 +118,7 @@ pub use unique_vec::{UniqueEntityEquivalentVec, UniqueEntityVec};
 use crate::{
     archetype::{ArchetypeId, ArchetypeRow},
     change_detection::{CheckChangeTicks, MaybeLocation, Tick},
+    memory::StorageMemory,
     storage::{SparseSetIndex, TableId, TableRow},
 };
 use alloc::vec::Vec;
@@ -912,6 +913,23 @@ impl Entities {
     /// Clears all entity information
     pub fn clear(&mut self) {
         self.meta.clear();
+    }
+
+    /// Returns the bytes allocated for entity metadata and the bytes used by spawned entities.
+    pub fn memory_usage(&self) -> StorageMemory {
+        let item_size = size_of::<EntityMeta>();
+        StorageMemory::new(
+            self.meta.capacity() * item_size,
+            self.count_spawned() as usize * item_size,
+        )
+    }
+
+    /// Releases unused capacity from the entity metadata array.
+    ///
+    /// Metadata for allocated entity indices is retained, because it stores the generations needed
+    /// to keep reused entity ids from aliasing stale handles.
+    pub fn shrink_to_fit(&mut self) {
+        self.meta.shrink_to_fit();
     }
 
     /// Returns the [`EntityLocation`] of an [`Entity`] if it is valid and spawned.

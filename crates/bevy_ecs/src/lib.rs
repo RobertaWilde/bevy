@@ -39,6 +39,7 @@ pub mod hierarchy;
 pub mod intern;
 pub mod label;
 pub mod lifecycle;
+pub mod memory;
 pub mod message;
 pub mod name;
 pub mod observer;

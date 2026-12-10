@@ -15,6 +15,7 @@
   - [Vendor tools](#vendor-tools)
     - [Xcode's Metal debugger](#xcodes-metal-debugger)
   - [Tracy RenderQueue](#tracy-renderqueue)
+- [Long-running memory](#long-running-memory)
 - [Compile time](#compile-time)
 
 ## CPU runtime
@@ -211,6 +212,57 @@ When you compile with Bevy's `trace_tracy` feature, GPU spans will show up in a 
 
 > [!NOTE]
 > Unlike ECS systems, Bevy will not automatically add GPU profiling spans. You will need to add GPU timing spans yourself for any custom rendering work. See the [`RenderDiagnosticsPlugin`](https://docs.rs/bevy/latest/bevy/render/diagnostic/struct.RenderDiagnosticsPlugin.html) docs for more details.
+
+## Long-running memory
+
+Use `MemoryDiagnosticsPlugin` when memory keeps growing across levels, matches, or other repeated
+phases. It records the process resident set size reported by the operating system, together with a
+breakdown of storage owned by the ECS. The resident value is the same memory the OS charges to the
+process, so it can be compared directly with tools such as `ps`, `top`, or Task Manager.
+
+```rust
+use bevy::diagnostic::{
+    LogDiagnosticsPlugin, MemoryCheckpoint, MemoryDiagnosticsPlugin,
+};
+use bevy::prelude::*;
+
+App::new()
+    .add_plugins((
+        DefaultPlugins,
+        MemoryDiagnosticsPlugin::default(),
+        LogDiagnosticsPlugin::filtered(
+            [
+                MemoryDiagnosticsPlugin::PROCESS_RESIDENT_BYTES,
+                MemoryDiagnosticsPlugin::ECS_ALLOCATED_BYTES,
+                MemoryDiagnosticsPlugin::ECS_SLACK_BYTES,
+            ]
+            .into(),
+        ),
+    ))
+    .run();
+```
+
+The plugin samples at startup and main-schedule boundaries. Automatic samples attribute growth to
+the schedule that just finished. Stage diagnostics are named
+`memory/stage/<stage>/resident_delta_bytes` and
+`memory/stage/<stage>/ecs_allocated_delta_bytes`. For game-specific phases, send a
+`MemoryCheckpoint` from any system:
+
+```rust
+fn mark_match_unloaded(mut checkpoints: MessageWriter<MemoryCheckpoint>) {
+    checkpoints.write(MemoryCheckpoint::new("match/unload"));
+}
+```
+
+The raw measurements and peak values are also available from the `MemoryTracker` resource. Compare
+`MemoryTracker::growth_since_baseline` with process RSS to distinguish ECS capacity retention from
+allocations outside the ECS.
+
+Unused ECS capacity is reclaimed automatically in the `Last` schedule once its slack exceeds
+`reclaim_min_slack_bytes`. This returns table and archetype storage allocated for a level's peak
+entity count. To control the timing yourself, construct the plugin with
+`MemoryDiagnosticsPlugin::default().without_auto_reclaim()` and call
+`World::shrink_storage_to_fit` after unloading a phase.
 
 ## Compile time
 

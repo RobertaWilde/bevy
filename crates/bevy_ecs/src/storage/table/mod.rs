@@ -6,6 +6,7 @@ use crate::{
     change_detection::{AtomicSummaryTick, CheckChangeTicks, ComponentTicks, MaybeLocation, Tick},
     component::{ComponentId, ComponentInfo, Components},
     entity::Entity,
+    memory::StorageMemory,
     storage::{AbortOnPanic, ImmutableSparseSet, SparseSet},
 };
 use alloc::{boxed::Box, vec, vec::Vec};
@@ -13,6 +14,7 @@ use bevy_platform::collections::HashMap;
 use bevy_ptr::{OwningPtr, Ptr};
 use core::{
     cell::UnsafeCell,
+    mem::size_of,
     num::NonZeroUsize,
     ops::{Index, IndexMut},
     panic::Location,
@@ -224,6 +226,24 @@ impl Table {
     #[inline]
     pub fn capacity(&self) -> usize {
         self.entities.capacity()
+    }
+
+    /// Returns the bytes allocated by this table and the bytes occupied by live rows.
+    ///
+    /// This includes the entity ids and every component column. It excludes the table's small
+    /// indexing containers and allocator metadata.
+    pub fn memory_usage(&self) -> StorageMemory {
+        let capacity = self.capacity();
+        let len = self.entity_count() as usize;
+        let entity_size = size_of::<Entity>();
+        let mut usage = StorageMemory::new(
+            capacity.saturating_mul(entity_size),
+            len.saturating_mul(entity_size),
+        );
+        for column in self.columns.values() {
+            usage += column.memory_usage(capacity, len);
+        }
+        usage
     }
 
     /// Removes the entity at the given row and returns the entity swapped in to replace it (if an
@@ -767,6 +787,26 @@ impl Tables {
     /// Iterates through all of the tables stored within in [`TableId`] order.
     pub fn iter(&self) -> core::slice::Iter<'_, Table> {
         self.tables.iter()
+    }
+
+    /// Returns the bytes allocated by all tables and the bytes occupied by live rows.
+    pub fn memory_usage(&self) -> StorageMemory {
+        let mut usage = StorageMemory::default();
+        for table in &self.tables {
+            usage += table.memory_usage();
+        }
+        usage
+    }
+
+    /// Releases unused capacity from every table.
+    ///
+    /// Live entities and their components are preserved. This is the bulk equivalent of calling
+    /// [`World::shrink_table_to`](crate::world::World::shrink_table_to) for every table with a
+    /// minimum capacity of zero.
+    pub fn shrink_to_fit(&mut self) {
+        for table in &mut self.tables {
+            table.shrink_to(0);
+        }
     }
 
     /// Clears all data from all [`Table`]s stored within.

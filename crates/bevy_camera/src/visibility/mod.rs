@@ -937,7 +937,10 @@ pub fn add_visibility_class<C>(
     C: 'static,
 {
     if let Some(mut visibility_class) = world.get_mut::<VisibilityClass>(entity) {
-        visibility_class.push(TypeId::of::<C>());
+        let visibility_class_id = TypeId::of::<C>();
+        if !visibility_class.contains(&visibility_class_id) {
+            visibility_class.push(visibility_class_id);
+        }
     }
 }
 
@@ -1308,6 +1311,23 @@ mod test {
         let entity_clone_visibility_class =
             world.entity(entity_clone).get::<VisibilityClass>().unwrap();
         assert_eq!(entity_clone_visibility_class.len(), 1);
+    }
+
+    #[test]
+    fn test_add_visibility_class_hook_does_not_grow_on_reinsert() {
+        let mut world = World::new();
+        let entity = world.spawn(TestVisibilityClassHook).id();
+
+        for _ in 0..100 {
+            world
+                .entity_mut(entity)
+                .remove::<TestVisibilityClassHook>()
+                .insert(TestVisibilityClassHook);
+        }
+
+        let visibility_class = world.entity(entity).get::<VisibilityClass>().unwrap();
+        assert_eq!(visibility_class.len(), 1);
+        assert!(visibility_class.contains(&TypeId::of::<TestVisibilityClassHook>()));
     }
 
     #[test]

@@ -20,6 +20,8 @@ mod entity_count_diagnostics_plugin;
 mod frame_count;
 mod frame_time_diagnostics_plugin;
 mod log_diagnostics_plugin;
+#[cfg(all(feature = "sysinfo_plugin", feature = "std"))]
+mod memory_diagnostics_plugin;
 #[cfg(feature = "sysinfo_plugin")]
 mod system_information_diagnostics_plugin;
 
@@ -29,6 +31,11 @@ pub use entity_count_diagnostics_plugin::EntityCountDiagnosticsPlugin;
 pub use frame_count::{update_frame_count, FrameCount, FrameCountPlugin};
 pub use frame_time_diagnostics_plugin::FrameTimeDiagnosticsPlugin;
 pub use log_diagnostics_plugin::{LogDiagnosticsPlugin, LogDiagnosticsState};
+#[cfg(all(feature = "sysinfo_plugin", feature = "std"))]
+pub use memory_diagnostics_plugin::{
+    MemoryCheckpoint, MemoryDiagnosticsPlugin, MemoryGrowth, MemorySample, MemoryStageStats,
+    MemoryTracker,
+};
 #[cfg(feature = "sysinfo_plugin")]
 pub use system_information_diagnostics_plugin::{SystemInfo, SystemInformationDiagnosticsPlugin};
 

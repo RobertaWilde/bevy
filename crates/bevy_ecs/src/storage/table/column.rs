@@ -1,10 +1,16 @@
 use crate::{
     change_detection::{AtomicSummaryTick, CheckChangeTicks, ComponentTicks, MaybeLocation, Tick},
     component::ComponentInfo,
+    memory::StorageMemory,
     storage::{blob_array::BlobArray, thin_array_ptr::ThinArrayPtr, TableRow},
 };
 use bevy_ptr::{OwningPtr, Ptr};
-use core::{cell::UnsafeCell, mem::needs_drop, num::NonZeroUsize, panic::Location};
+use core::{
+    cell::UnsafeCell,
+    mem::{needs_drop, size_of},
+    num::NonZeroUsize,
+    panic::Location,
+};
 
 /// A type-erased contiguous container for data of a homogeneous type.
 ///
@@ -57,6 +63,23 @@ impl Column {
                 None
             },
         }
+    }
+
+    /// Returns the bytes allocated by this column for `capacity` rows, and the bytes occupied by
+    /// `len` live rows.
+    ///
+    /// `capacity` and `len` are stored by the owning table or sparse set.
+    pub(crate) fn memory_usage(&self, capacity: usize, len: usize) -> StorageMemory {
+        let changed_by_size = if self.changed_by.as_ref().into_option().is_some() {
+            size_of::<&'static Location<'static>>()
+        } else {
+            0
+        };
+        let row_size = self.data.layout().size() + 2 * size_of::<Tick>() + changed_by_size;
+        StorageMemory::new(
+            capacity.saturating_mul(row_size),
+            len.saturating_mul(row_size),
+        )
     }
 
     /// Swap-remove and drop the removed element, but the component at `row` must not be the last element.
@@ -189,6 +212,22 @@ impl Column {
         self.changed_by
             .as_mut()
             .map(|changed_by| changed_by.alloc(new_capacity));
+    }
+
+    /// Shrinks the column to `new_capacity`, releasing the allocation entirely when it is zero.
+    ///
+    /// # Safety
+    /// - `current_capacity` must be the current capacity of this column.
+    /// - `new_capacity` must not be greater than `current_capacity`.
+    /// - The caller must update its saved capacity to `new_capacity` after this operation.
+    pub(crate) unsafe fn shrink_to(&mut self, current_capacity: NonZeroUsize, new_capacity: usize) {
+        debug_assert!(new_capacity <= current_capacity.get());
+        match NonZeroUsize::new(new_capacity) {
+            // SAFETY: A nonzero new capacity is never larger than the current capacity.
+            Some(new_capacity) => unsafe { self.realloc(current_capacity, new_capacity) },
+            // SAFETY: Shrinking to zero requires that all live values have already been removed.
+            None => unsafe { self.dealloc(current_capacity) },
+        }
     }
 
     /// Writes component data to the column at the given row.

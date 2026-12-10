@@ -48,6 +48,7 @@ use crate::{
         AddEvent, ComponentHooks, DespawnEvent, DiscardEvent, InsertEvent, RemoveEvent,
         RemovedComponentMessages, ADD, DESPAWN, DISCARD, INSERT, REMOVE,
     },
+    memory::{StorageMemory, WorldMemoryUsage},
     message::{Message, MessageId, Messages, WriteBatchIds},
     observer::Observers,
     query::{QueryData, QueryFilter, QueryState},
@@ -3442,6 +3443,55 @@ impl World {
         self.storages.tables[table].shrink_to(min_capacity);
     }
 
+    /// Returns a breakdown of memory allocated by ECS storage.
+    ///
+    /// The reported bytes cover table component columns, sparse-set component columns, entity
+    /// metadata, and archetype row lists. Allocator metadata and user data inside resources are
+    /// not included. Use this together with process resident-set measurements to distinguish ECS
+    /// storage growth from allocations elsewhere in the process.
+    pub fn memory_usage(&self) -> WorldMemoryUsage {
+        WorldMemoryUsage::from_parts(
+            self.storages.tables.memory_usage(),
+            self.storages.sparse_sets.memory_usage(),
+            self.entities.memory_usage(),
+            self.archetypes.memory_usage(),
+        )
+    }
+
+    /// Releases unused capacity from all ECS storage while preserving live entities and
+    /// components.
+    ///
+    /// This shrinks every table, sparse set, archetype entity list, and the entity metadata array.
+    /// It is intended to be called after a large structural change, such as unloading a level or
+    /// finishing a match. Long-running applications can call it periodically to return to their
+    /// steady-state footprint instead of retaining the peak capacity forever.
+    pub fn shrink_storage_to_fit(&mut self) {
+        self.storages.tables.shrink_to_fit();
+        self.storages.sparse_sets.shrink_to_fit();
+        self.entities.shrink_to_fit();
+        self.archetypes.shrink_to_fit();
+    }
+
+    /// The table portion of [`World::memory_usage`].
+    pub fn table_memory_usage(&self) -> StorageMemory {
+        self.storages.tables.memory_usage()
+    }
+
+    /// The sparse-set portion of [`World::memory_usage`].
+    pub fn sparse_set_memory_usage(&self) -> StorageMemory {
+        self.storages.sparse_sets.memory_usage()
+    }
+
+    /// The entity-metadata portion of [`World::memory_usage`].
+    pub fn entity_memory_usage(&self) -> StorageMemory {
+        self.entities.memory_usage()
+    }
+
+    /// The archetype-row portion of [`World::memory_usage`].
+    pub fn archetype_memory_usage(&self) -> StorageMemory {
+        self.archetypes.memory_usage()
+    }
+
     /// Clears all entities, resources, and non-send data.
     /// This invalidates all [`Entity`] and resource fetches such as [`Res`](crate::system::Res),
     /// [`ResMut`](crate::system::ResMut)
@@ -4113,7 +4163,7 @@ mod tests {
         },
         entity::EntityHashSet,
         entity_disabling::{DefaultQueryFilters, Disabled},
-        prelude::{DetectChanges, Event, Mut, On, Res},
+        prelude::{DetectChanges, Event, Mut, On, Res, With},
         ptr::OwningPtr,
         resource::{IsResource, Resource},
         world::{error::EntityMutableFetchError, DeferredWorld},
@@ -4658,6 +4708,48 @@ mod tests {
         let resource = world.non_send::<TestFromWorld>();
 
         assert_eq!(resource.0, 0);
+    }
+
+    #[test]
+    fn storage_shrink_returns_to_steady_state_after_repeated_rounds() {
+        #[derive(Component)]
+        #[allow(dead_code)]
+        struct RoundPayload([u64; 64]);
+
+        #[derive(Component)]
+        struct Marker;
+
+        let mut world = World::new();
+
+        // Warm up archetypes and allocator bookkeeping so the baseline is the post-first-round
+        // steady state rather than the cost of the engine's initial empty storage.
+        for _ in 0..1_000 {
+            world.spawn((RoundPayload([0; 64]), Marker));
+        }
+        world.despawn_all::<With<Marker>>();
+        world.shrink_storage_to_fit();
+        let baseline = world.memory_usage().total.allocated_bytes;
+        assert_eq!(world.table_memory_usage().slack_bytes(), 0);
+
+        for _ in 0..64 {
+            for index in 0..1_000 {
+                world.spawn((RoundPayload([index as u64; 64]), Marker));
+            }
+            world.despawn_all::<With<Marker>>();
+
+            let retained = world.memory_usage().total.allocated_bytes;
+            assert!(
+                retained > baseline,
+                "the table should still retain round capacity"
+            );
+
+            world.shrink_storage_to_fit();
+            assert_eq!(
+                world.memory_usage().total.allocated_bytes,
+                baseline,
+                "storage should return to the post-warmup baseline after every round"
+            );
+        }
     }
 
     #[derive(Component)]

@@ -24,6 +24,7 @@ use crate::{
     component::{ComponentId, Components, RequiredComponentConstructor, StorageType},
     entity::{Entity, EntityLocation},
     event::{Event, EventKey},
+    memory::StorageMemory,
     observer::Observers,
     storage::{ImmutableSparseSet, SparseArray, SparseSet, TableId, TableRow},
 };
@@ -31,6 +32,7 @@ use alloc::{boxed::Box, vec::Vec};
 use bevy_platform::collections::{hash_map::Entry, HashMap};
 use core::{
     hash::Hash,
+    mem::size_of,
     ops::{Index, IndexMut, RangeFrom},
 };
 use nonmax::NonMaxU32;
@@ -657,6 +659,16 @@ impl Archetype {
         self.entities.capacity() as u32
     }
 
+    /// Returns the bytes allocated for this archetype's entity rows and the bytes used by live
+    /// rows.
+    pub fn memory_usage(&self) -> StorageMemory {
+        let row_size = size_of::<ArchetypeEntity>();
+        StorageMemory::new(
+            self.entities.capacity() * row_size,
+            self.entities.len() * row_size,
+        )
+    }
+
     /// Checks if the archetype has any entities.
     #[inline]
     pub fn is_empty(&self) -> bool {
@@ -905,6 +917,26 @@ impl Archetypes {
     #[inline]
     pub fn iter(&self) -> impl Iterator<Item = &Archetype> {
         self.archetypes.iter()
+    }
+
+    /// Returns the bytes allocated by all archetypes and the bytes used by live rows.
+    pub fn memory_usage(&self) -> StorageMemory {
+        let mut usage = StorageMemory::new(
+            self.archetypes.capacity() * size_of::<Archetype>(),
+            self.archetypes.len() * size_of::<Archetype>(),
+        );
+        for archetype in &self.archetypes {
+            usage += archetype.memory_usage();
+        }
+        usage
+    }
+
+    /// Releases unused capacity from the archetype list and every archetype's entity rows.
+    pub fn shrink_to_fit(&mut self) {
+        self.archetypes.shrink_to_fit();
+        for archetype in &mut self.archetypes {
+            archetype.shrink_to(0);
+        }
     }
 
     /// Gets the archetype id matching the given inputs or inserts a new one if it doesn't exist.

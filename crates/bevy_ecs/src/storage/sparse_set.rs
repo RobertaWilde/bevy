@@ -2,11 +2,14 @@ use crate::{
     change_detection::{CheckChangeTicks, ComponentTickCells, ComponentTicks, MaybeLocation, Tick},
     component::{ComponentId, ComponentInfo},
     entity::{Entity, EntityIndex},
+    memory::StorageMemory,
     storage::{AbortOnPanic, Column, TableRow, VecExtensions},
 };
 use alloc::{boxed::Box, vec::Vec};
 use bevy_ptr::{OwningPtr, Ptr};
-use core::{cell::UnsafeCell, hash::Hash, marker::PhantomData, num::NonZero, panic::Location};
+use core::{
+    cell::UnsafeCell, hash::Hash, marker::PhantomData, mem::size_of, num::NonZero, panic::Location,
+};
 use nonmax::{NonMaxU32, NonMaxUsize};
 
 /// A map from `I` to `V` implemented as a `Vec<Option<V>>`.
@@ -127,6 +130,19 @@ impl<I: SparseSetIndex, V> SparseArray<I, V> {
         self.values.clear();
     }
 
+    /// Shrinks the sparse index buffer to fit its current length.
+    pub fn shrink_to_fit(&mut self) {
+        self.values.shrink_to_fit();
+    }
+
+    /// Returns the bytes allocated for sparse index slots.
+    pub fn memory_usage(&self) -> StorageMemory {
+        StorageMemory::new(
+            self.values.capacity() * size_of::<Option<V>>(),
+            self.values.len() * size_of::<Option<V>>(),
+        )
+    }
+
     /// Converts the [`SparseArray`] into an immutable variant.
     pub(crate) fn into_immutable(self) -> ImmutableSparseArray<I, V> {
         ImmutableSparseArray {
@@ -197,6 +213,34 @@ impl ComponentSparseSet {
     #[inline]
     pub fn is_empty(&self) -> bool {
         self.entities.is_empty()
+    }
+
+    /// Returns the bytes allocated by this sparse set and the bytes occupied by live values.
+    pub fn memory_usage(&self) -> StorageMemory {
+        let capacity = self.entities.capacity();
+        let len = self.entities.len();
+        let mut usage = StorageMemory::new(
+            capacity * size_of::<EntityIndex>(),
+            len * size_of::<EntityIndex>(),
+        );
+        usage += self.dense.memory_usage(capacity, len);
+        usage += self.sparse.memory_usage();
+        usage
+    }
+
+    /// Releases unused capacity while preserving all live values.
+    pub(crate) fn shrink_to_fit(&mut self) {
+        let current_capacity = self.entities.capacity();
+        self.entities.shrink_to_fit();
+        let new_capacity = self.entities.capacity();
+        if let Some(current_capacity) = NonZero::new(current_capacity)
+            && new_capacity != current_capacity.get()
+        {
+            // SAFETY: `new_capacity` is never greater than the previous capacity, and the dense
+            // column is the same length as `entities`, so no live value is discarded.
+            unsafe { self.dense.shrink_to(current_capacity, new_capacity) };
+        }
+        self.sparse.shrink_to_fit();
     }
 
     /// Inserts the `entity` key and component `value` pair into this sparse
@@ -742,6 +786,27 @@ impl<I: SparseSetIndex, V> SparseSet<I, V> {
         self.sparse.clear();
     }
 
+    /// Releases unused capacity while preserving all live values.
+    pub fn shrink_to_fit(&mut self) {
+        self.dense.shrink_to_fit();
+        self.indices.shrink_to_fit();
+        self.sparse.shrink_to_fit();
+    }
+
+    /// Returns the bytes allocated by this sparse set and the bytes occupied by live elements.
+    pub fn memory_usage(&self) -> StorageMemory {
+        let mut usage = self.sparse.memory_usage();
+        usage += StorageMemory::new(
+            self.dense.capacity() * size_of::<V>(),
+            self.dense.len() * size_of::<V>(),
+        );
+        usage += StorageMemory::new(
+            self.indices.capacity() * size_of::<I>(),
+            self.indices.len() * size_of::<I>(),
+        );
+        usage
+    }
+
     /// Converts the sparse set into its immutable variant.
     pub(crate) fn into_immutable(self) -> ImmutableSparseSet<I, V> {
         ImmutableSparseSet {
@@ -852,6 +917,23 @@ impl SparseSets {
     pub(crate) fn check_change_ticks(&mut self, check: CheckChangeTicks) {
         for set in self.sets.values_mut() {
             set.check_change_ticks(check);
+        }
+    }
+
+    /// Returns the bytes allocated by all sparse sets and the bytes occupied by live values.
+    pub fn memory_usage(&self) -> StorageMemory {
+        let mut usage = self.sets.memory_usage();
+        for set in self.sets.values() {
+            usage += set.memory_usage();
+        }
+        usage
+    }
+
+    /// Releases unused capacity from every sparse set while preserving live values.
+    pub fn shrink_to_fit(&mut self) {
+        self.sets.shrink_to_fit();
+        for set in self.sets.values_mut() {
+            set.shrink_to_fit();
         }
     }
 }
