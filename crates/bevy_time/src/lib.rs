@@ -12,6 +12,7 @@ extern crate std;
 
 extern crate alloc;
 
+pub mod clock_sync;
 /// Common run conditions
 pub mod common_conditions;
 mod delayed_commands;
@@ -23,6 +24,7 @@ mod time;
 mod timer;
 mod virt;
 
+pub use clock_sync::*;
 pub use delayed_commands::*;
 pub use fixed::*;
 pub use moment::*;
@@ -37,7 +39,10 @@ pub use virt::*;
 /// This includes the most common types in this crate, re-exported for your convenience.
 pub mod prelude {
     #[doc(hidden)]
-    pub use crate::{DelayedCommandsExt, Fixed, Real, Time, Timer, TimerMode, Virtual};
+    pub use crate::{
+        ClockSync, ClockSyncConfig, DelayedCommandsExt, Fixed, Real, Time, Timer, TimerMode,
+        Virtual,
+    };
 }
 
 use bevy_app::{prelude::*, OnAppExitSystems, RunFixedMainLoop};
